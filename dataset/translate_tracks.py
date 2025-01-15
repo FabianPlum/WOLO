@@ -5,12 +5,10 @@ import os
 import math
 import time
 import align_tracking_views
-import patch_export
-import YOLO_export
 from os import path
 
 
-def import_tracks(path, numFrames, export=False, fill_track_gaps=True):
+def import_tracks(path, numFrames, export=False, fill_track_gaps=True, delimiter=';'):
     """
     Import all tracked paths (using blender motionExport.py) from specified folder and join them to a single array.
     Optionally, allows for export of created array containing all tracks into single .csv file
@@ -22,7 +20,7 @@ def import_tracks(path, numFrames, export=False, fill_track_gaps=True):
     :return: array of all imported tracks, row: frames, columns X / Y coordinates of individual track.
              The first column consists of the frame numbers for easier readability if exported as a single file.
     """
-    print("[INFO]      importing tracks from :", path, "\n")
+    print("[INFO]      importing tracks from:", path, "\n")
     files = []
     header = "frame,"  # create string of track names to write out into columns
     tracks = np.empty([numFrames + 1, 1])  # create array for all tracks
@@ -43,16 +41,20 @@ def import_tracks(path, numFrames, export=False, fill_track_gaps=True):
                 header += track_name + "_x," + track_name + "_y,"
 
                 with open(files[imported]) as csv_file:
-                    csv_reader = csv.reader(csv_file, delimiter=';')
+                    csv_reader = csv.reader(csv_file, delimiter=delimiter)
                     line_count = 0
 
                     next(csv_reader, None)  # skip the headers
 
                     for row in csv_reader:
-                        tracks[int(row[0]) - 1, imported * 2 + 1] = int(row[1])
-                        tracks[int(row[0]) - 1, imported * 2 + 2] = int(row[2])
+                        try:
+                            tracks[int(row[0]) - 1, imported * 2 + 1] = int(row[1])
+                            tracks[int(row[0]) - 1, imported * 2 + 2] = int(row[2])
+                            line_count += 1
 
-                        line_count += 1
+                        except ValueError:
+                            print(f"Skipping header: {row}")
+                            continue
 
                     # now clean up the track, by filling any gaps
                     if fill_track_gaps:
@@ -184,36 +186,97 @@ def display_video(cap, tracks, show=(0, math.inf), scale=1.0, video_output_name=
     print("\n[INFO]      Reached last frame of specified video or ended by user input.\n")
 
 
-def translate_tracks(refCap, targetCap, tracks, useFrame=100, header=None):
-    refCap.set(1, useFrame)
-    ret, refFrame = refCap.read()
+def translate_tracks(refCap, targetCap, tracks, useFrame=0, header=None, multi_frame_matching=False, match_every_n=100):
+    """
+    Translate tracks from reference view to target view using homography estimation.
+    
+    Args:
+        refCap: Reference video capture
+        targetCap: Target video capture
+        tracks: Track coordinates to translate
+        useFrame: Starting frame for matching (default: 0)
+        header: Track header information
+        multi_frame_matching: Whether to use multiple frames for homography estimation
+        match_every_n: Number of frames to skip between matches when multi_frame_matching is True
+    """
+    total_frames = int(refCap.get(cv2.CAP_PROP_FRAME_COUNT))
+    
+    if multi_frame_matching:
+        print("[INFO]      Performing multi-frame homography estimation...")
+        homographies = []
+        weights = []
+        
+        # Collect homographies from multiple frames
+        for frame_idx in range(0, total_frames, match_every_n):
+            refCap.set(1, frame_idx)
+            ret_ref, refFrame = refCap.read()
+            
+            targetCap.set(1, frame_idx)
+            ret_target, targetFrame = targetCap.read()
+            
+            if not ret_ref or not ret_target:
+                continue
+                
+            try:
+                print(f"[INFO]      Processing frame {frame_idx}/{total_frames}")
+                imReg, h = align_tracking_views.alignImages(refFrame, targetFrame, debug=False, flip_target=True)
+                
+                # Store homography and its weight (can be based on number of matches or other metrics)
+                homographies.append(h)
+                weights.append(1.0)  # You could modify this based on match quality
+                
+            except Exception as e:
+                print(f"[WARNING]   Failed to estimate homography for frame {frame_idx}: {str(e)}")
+                continue
+        
+        if not homographies:
+            print("[ERROR]     Failed to estimate any valid homographies")
+            return None, None
+            
+        # Normalize weights
+        weights = np.array(weights) / sum(weights)
+        
+        # Compute weighted average homography
+        h = np.zeros_like(homographies[0])
+        for h_i, w_i in zip(homographies, weights):
+            h += h_i * w_i
+            
+        print(f"[INFO]      Successfully combined {len(homographies)} homography estimates")
+        
+    else:
+        # Original single-frame matching
+        if useFrame >= total_frames:
+            print(f"[WARNING]   Requested frame {useFrame} is beyond video length ({total_frames}). Using frame 0 instead.")
+            useFrame = 0
 
-    targetCap.set(1, useFrame)
-    ret, targetFrame = targetCap.read()
+        refCap.set(1, useFrame)
+        ret_ref, refFrame = refCap.read()
+        if not ret_ref or refFrame is None:
+            print("[ERROR]     Could not read frame from reference video")
+            return None, None
 
-    print("[INFO]      Aligning frames...")
-    # Registered image will be restored in imReg.
-    # The estimated homography will be stored in h
-    imReg, h = align_tracking_views.alignImages(refFrame, targetFrame)
-    print("[INFO]      Frames aligned!\n")
+        targetCap.set(1, useFrame)
+        ret_target, targetFrame = targetCap.read()
+        if not ret_target or targetFrame is None:
+            print("[ERROR]     Could not read frame from target video")
+            return None, None
 
+        print(f"[INFO]      Reference frame shape: {refFrame.shape}")
+        print(f"[INFO]      Target frame shape: {targetFrame.shape}")
+        print("[INFO]      Aligning frames...")
+
+        imReg, h = align_tracking_views.alignImages(refFrame, targetFrame, debug=True, flip_target=True)
+    
+    print("[INFO]      Frames aligned!")
+    print("\nTransformation matrix from homography:\n", h, "\n")
+
+    # Rest of the function remains the same
     num_tracks = int((tracks.shape[1] - 1) / 2)
-
     target_tracks = tracks.copy()
-
     height = refFrame.shape[0]
     width = refFrame.shape[1]
-
     target_height = targetFrame.shape[0]
     target_width = targetFrame.shape[1]
-
-    print("Height:", height)
-    print("Width:", width)
-
-    print("\nTarget Height:", target_height)
-    print("Target Width:", target_width)
-
-    print("\nTransformation matrix from homography:\n", h, "\n")
 
     last_valid = np.zeros((num_tracks, 2))
 
@@ -241,9 +304,13 @@ def translate_tracks(refCap, targetCap, tracks, useFrame=100, header=None):
     return target_tracks, h
 
 
-def exportWarpedVideo(cap, h, output_name='warped_video.avi'):
+def exportWarpedVideo(cap, h, output_name='warped_video.avi', overlay_cap=None, overlay_opacity=0.5):
     out = cv2.VideoWriter(output_name, cv2.VideoWriter_fourcc(*'XVID'), 23.975, (1920, 1080))
     cap.set(1, 0)
+    if overlay_cap is not None:
+        overlay_cap.set(1, 0)
+        
+    print("[INFO]      Exporting warped video to:", output_name)
     while True:  # run until no more frames are available
         # return single frame (ret = boolean, frame = image)
         ret, frame = cap.read()
@@ -252,29 +319,126 @@ def exportWarpedVideo(cap, h, output_name='warped_video.avi'):
 
         warpedFrame = cv2.warpPerspective(frame, h, (1920, 1080))
 
-        out.write(warpedFrame)
+        if overlay_cap is not None:
+            ret2, overlay_frame = overlay_cap.read()
+            if ret2:
+                # Blend the warped frame with the overlay frame
+                blended = cv2.addWeighted(warpedFrame, overlay_opacity, overlay_frame, 1-overlay_opacity, 0)
+                out.write(blended)
+            else:
+                out.write(warpedFrame)
+        else:
+            out.write(warpedFrame)
 
     out.release()
+
+
+def match_video_framerate(target_cap, ref_frames, target_frames, output_path="temp_matched.avi"):
+    """
+    Creates a new video with matched framerate to reference video by interpolating frames.
+    
+    Args:
+        target_cap: OpenCV VideoCapture object of the target video
+        ref_frames: Number of frames in reference video
+        target_frames: Number of frames in target video
+        output_path: Temporary file path for the frame-matched video
+        
+    Returns:
+        VideoCapture object of the frame-matched video
+    """
+    # Calculate frame ratio
+    frame_ratio = target_frames / ref_frames
+    
+    # Get target video properties
+    target_width = int(target_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    target_height = int(target_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    target_fps = target_cap.get(cv2.CAP_PROP_FPS)
+    
+    # Create video writer for the matched video
+    out = cv2.VideoWriter(
+        output_path,
+        cv2.VideoWriter_fourcc(*'XVID'),
+        target_fps,
+        (target_width, target_height)
+    )
+    
+    # Reset target video to start
+    target_cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    
+    print(f"[INFO]      Matching video framerate (ratio: {frame_ratio:.3f})")
+    print(f"[INFO]      Target frames: {target_frames}, Reference frames: {ref_frames}")
+    
+    for i in range(ref_frames):
+        # Calculate which frame from target video we should use
+        target_frame_idx = int(i * frame_ratio)
+        
+        # Ensure we don't exceed target video length
+        if target_frame_idx >= target_frames:
+            target_frame_idx = target_frames - 1
+            
+        # Set frame position and read frame
+        target_cap.set(cv2.CAP_PROP_POS_FRAMES, target_frame_idx)
+        ret, frame = target_cap.read()
+        
+        if not ret:
+            print(f"[WARNING]   Failed to read frame {target_frame_idx} from target video")
+            continue
+            
+        out.write(frame)
+        
+        if i % 100 == 0:
+            print(f"[INFO]      Processed {i}/{ref_frames} frames")
+    
+    out.release()
+    
+    # Return new VideoCapture object with matched frames
+    matched_cap = cv2.VideoCapture(output_path)
+    if not matched_cap.isOpened():
+        print("[ERROR]     Failed to create frame-matched video")
+        return None
+        
+    print("[INFO]      Successfully created frame-matched video")
+    return matched_cap
 
 
 if __name__ == "__main__":
     np.random.seed(seed=0)
 
-    path = 'RAW\\OAK-D\\BROWN_FOREST_FLOOR_2023-04-10_16-05-32-05S'
+    path = 'C:\\Users\\Legos\\dev\\WOLO\\dataset\\Adelina_tests\\19_7_1_top_Track'
     # load reference (tracked) video
-    refFile = "RAW\\OAK-D\\BROWN_FOREST_FLOOR_2023-04-10_16-05-32-05S.mp4"
+    refFile = "C:\\Users\\Legos\\dev\\WOLO\\dataset\\Adelina_tests\\22.07 frag 12_00007213.mov"
     print("[INFO]      loading reference video :", refFile.split("\\")[-1])
     refCap = cv2.VideoCapture(refFile)
+    if not refCap.isOpened():
+        print("[ERROR]     Could not open reference video file")
+        exit()
 
     # load input video (transfer tracks onto this clip)
-    targetFile = "processed\\BROWN_FOREST_C920_SYNCHRONISED.mp4"
-    print("[INFO]      loading target video :", targetFile.split("\\")[-1])
+    targetFile = "C:\\Users\\Legos\\dev\\WOLO\\dataset\\Adelina_tests\\22.07 frag 12_00000249.mov"
+    print("[INFO]      loading target video:", targetFile.split("\\")[-1])
     targetCap = cv2.VideoCapture(targetFile)
+    if not refCap.isOpened():
+        print("[ERROR]     Could not open reference video file")
+        exit()
+
 
     numFramesMax = int(refCap.get(cv2.CAP_PROP_FRAME_COUNT))
-    tracks, header = import_tracks(path, numFramesMax, export=True)
+    print("Number of frames (ref):", numFramesMax)
 
-    frame_start = 4111
+    numFramesMax_target = int(targetCap.get(cv2.CAP_PROP_FRAME_COUNT))
+    print("Number of frames (target):", numFramesMax_target)
+
+    if numFramesMax_target != numFramesMax:
+        print("[WARNING]     Videos have different frame counts. Matching framerates...")
+        matched_target_cap = match_video_framerate(targetCap, numFramesMax, numFramesMax_target)
+        if matched_target_cap is None:
+            print("[ERROR]     Failed to match video framerates")
+            exit()
+        targetCap = matched_target_cap
+
+    tracks, header = import_tracks(path, numFramesMax, export=True, delimiter=',')
+
+    frame_start = 13
 
     """
     patch_export.advanced_patch_export(tracks=tracks, clip_path=refFile,
@@ -285,7 +449,14 @@ if __name__ == "__main__":
     """
 
     # align two frames from the synchronised videos using homography to obtain the required rotation matrix
-    translated_tracks, h = translate_tracks(refCap, targetCap, tracks, useFrame=6000, header=header)
+    translated_tracks, h = translate_tracks(refCap, targetCap, tracks, 
+                                         useFrame=0, 
+                                         header=header,
+                                         multi_frame_matching=True,
+                                         match_every_n=50)  # Match every 50 frames
+    if translated_tracks is None:
+        print("[ERROR] Failed to translate tracks")
+        exit()
 
 
     """
@@ -296,10 +467,10 @@ if __name__ == "__main__":
                                        export_every_nth_frame=0, input_res=100, output_res=128)
     """
 
-    """
+    
     # export transformed video:
-    exportWarpedVideo(refCap, h, output_name='warped_' + refFile.split('.')[0] + '.avi')
-    """
+    exportWarpedVideo(refCap, h, output_name='warped_' + refFile.split('.')[0].split('\\')[-1] + '.avi', 
+                      overlay_cap=targetCap, overlay_opacity=0.5)
 
     # display video with track overlay
     display_video(refCap, tracks, show=(frame_start, frame_start + 500), scale=1,
