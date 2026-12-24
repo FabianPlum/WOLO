@@ -1,0 +1,19 @@
+{\footnotesize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Diagnostic} & \textbf{Primary Result} & \textbf{Comparison / Fit} & \textbf{Key Takeaway} \\
+\midrule
+Temporal: ConvNeXt-D3 (5F) & Seen: 0.038$\pm$0.008 & Unseen: 0.086$\pm$0.015 & 2.25$\times$ (1-fr 2.10$\times$) \\
+Temporal: Scratch-CNN (f0) & Seen: 0.080 & Unseen: 0.112 & 1.40$\times$ (1-fr 1.21$\times$) \\
+\midrule
+LMO: ConvNeXt-D3 (real) & 0.055 (13.1\%) & $R^2=0.964$ & Test-B: 0.099 (0.790) \\
+LMO: ConvNeXt-D3 + synth & 0.063 (13.8\%) & $R^2=0.963$ & Test-B: 0.073 (0.860) \\
+LMO: ViT-S-D3 (real) & 0.055 (12.9\%) & $R^2=0.966$ & Test-B: 0.079 (0.842) \\
+LMO: Scratch-CNN (real) & 0.058 (14.9\%) & $R^2=0.955$ & Test-B: 0.186 (0.432) \\
+\midrule
+5-cl CE: ConvNeXt-D3 (5F) & ID 1-fr 63.4\% / ant 70.0\% & B 1-fr 73.0\% / ant 78.8\% & MAE: ID 0.161, B 0.124 \\
+\midrule
+3-Seed: ConvNeXt-D3 (f0) & ID: 0.069$\pm$0.006 & LOEO: 0.072$\pm$0.011 & Test-B: 0.086$\pm$0.014 \\
+3-Seed: ViT-S-D3 (f0) & ID: 0.073$\pm$0.010 & LOEO: 0.048$\pm$0.007 & Test-B: 0.098$\pm$0.016 \\
+\bottomrule
+\end{tabular}}

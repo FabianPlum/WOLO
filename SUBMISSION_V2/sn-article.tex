@@ -1,0 +1,240 @@
+% Version 1.2 of SN LaTeX, November 2022
+\documentclass[sn-mathphys,Numbered]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{siunitx}
+\usepackage{mathtools}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{lineno}\linenumbers
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.90}
+
+\raggedbottom
+
+\begin{document}
+
+\title[\,\textit{WOLO}]{\textit{WOLO}: Wilson Only Looks Once --- Estimating ant body mass from reference-free images using deep neural networks}
+
+\author*[1]{\fnm{Fabian} \sur{Plum}}\email{fabian.plum18@imperial.ac.uk}
+\author[2]{\fnm{Lena} \sur{Plum}}
+\author[1]{\fnm{Corvin} \sur{Bischoff}}
+\author*[1]{\fnm{David} \sur{Labonte}}\email{d.labonte@imperial.ac.uk}
+
+\affil[1]{\orgdiv{Department of Bioengineering}, \orgname{Imperial College London}, \orgaddress{\city{London}, \country{United Kingdom}}}
+\affil[2]{\orgname{Federal Highway Research Institute Germany (BASt)}, \orgaddress{\city{Bergisch Gladbach}, \country{Germany}}}
+
+%%=============================================================================
+%%  ABSTRACT
+%%=============================================================================
+\abstract{Image-based size estimation is a longstanding computer vision problem with widespread applications across manufacturing, agriculture, and animal behavioural research. In most applications, accurate size estimation relies on standardised camera geometry, explicit scale references, or depth sensors, because objects that scale isometrically appear visually identical across magnifications. Reference-free size estimation becomes tractable, however, whenever object size co-varies allometrically with object shape. Here, we investigate automated, reference-free body mass estimation in a classic model system of sociobiology: polymorphic workers of the leaf-cutter ant \textit{Atta vollenweideri}, which span more than two orders of magnitude in body mass ($0.4$--$59\,\mathrm{mg}$) alongside pronounced morphological allometry. Inspired by E.O.\ Wilson's visual size-classification experiments, we present \textit{Wilson Only Looks Once} (WOLO), an end-to-end benchmark and modelling framework for predicting continuous worker mass directly from $128\times 128\,\mathrm{px}$ image cutouts. Curating $3.0\times 10^6$ multi-camera real cutouts, $1.63\times 10^6$ computer-generated synthetic cutouts (\textit{replicAnt}), and two out-of-distribution (OOD) test benchmarks, we evaluate models under individual-disjoint splits across unseen workers (5-fold ID), unseen substrates (5-fold leave-one-environment-out, LOEO), and unseen mass bins (leave-mass-classes-out). Across eight neural architectures and six objective functions ($136$ trained models), modern large-scale pretrained backbones (supervised ImageNet-22k/21k and self-supervised DINOv3) trained with a scale-symmetric $\log_{10}$-Huber objective substantially outperform custom CNNs trained from scratch under domain shift (where scratch models degrade to $0.189\,\mathrm{dex}$ on unseen substrates and $0.165\,\mathrm{dex}$ on OOD trails), classic ImageNet-1k CNNs, and foreground pixel-area baselines. Within the recording arena (5-fold pooled, $n=100$), \textit{ConvNeXt-Tiny} (IN-22k) achieves the lowest unseen-individual error ($0.071\,\mathrm{dex}$, $95\%$ CI $[0.058, 0.086]$; $\mathrm{MAPE} = 18.7\%$; $R^2_{\log_{10}} = 0.964$) and unseen-substrate LOEO error ($0.069\,\mathrm{dex}$, $R^2_{\log_{10}} = 0.961$), closely matched by \textit{ViT-Small} (IN-21k: $0.073$/$0.078\,\mathrm{dex}$; DINOv3: $0.080$/$0.079\,\mathrm{dex}$). Under zero-shot transfer to crowded OOD foraging trails (\textit{Test-B}, $n=153$), self-supervised \textit{ConvNeXt-Tiny} (DINOv3) paired with photometric and greyscale invariance (\texttt{photo\_gray}) outperforms every baseline, cutting cross-fold SD $8.7\times$ to $0.070 \pm 0.008\,\mathrm{dex}$ (5-fold ensemble $0.060\,\mathrm{dex}$, $13.9\%$ MAPE, $R^2_{\log_{10}} = 0.870$, $-3.9\%$ total colony biomass error). Mechanistic zoom perturbations confirm that strongly scale-randomised models eliminate magnification sensitivity on unseen individuals ($\beta_{\text{ID}} = +0.08$) while retaining high in-rig and unseen-substrate accuracy ($R^2_{\log_{10}} = 0.956$--$0.970$), with an explicit accuracy--invariance trade-off on crowded OOD trails. Evaluated strictly on single raw frames, WOLO outperforms a cohort of human annotators ($n=14$; all humans $39.8\%$ 5-class accuracy / $114.8\%$ MAPE; experts $45.3\%$ / $93.4\%$), reaching $65.4\%$ survey-mix accuracy ($76.5\%$ on OOD \textit{Test-B}) and $43.2\%$ MAPE while running $\sim 1{,}000\times$ faster ($\sim 6.5\,\mathrm{ms}$ per frame). Reference-free deep vision models thus provide a practical, non-intrusive route to measuring colony-scale size--frequency distributions in real time.
+
+\textbf{Keywords:} Deep learning, Computer vision, Reference-free mass estimation, Leaf-cutter ants, Allometry, Sociobiology, Self-supervised vision}
+
+\maketitle
+
+%%=============================================================================
+%%  1. INTRODUCTION
+%%=============================================================================
+\section{Introduction}\label{sec:intro}
+
+Image-based size estimation is a core problem in applied computer vision, spanning agricultural sorting, livestock monitoring, robotics, and animal behavioural ecology \cite{Hamdan2019,Ponce2019,standley17a,Venkatesh2015,Suwannakhun2018,Gjergji2020,Andrade2023,Nir2018}. Most operational pipelines rely on tightly controlled recording geometry---fixed camera-to-subject distance, calibrated reference objects, or active depth sensing---to map pixel measurements onto physical units \cite{standley17a,Dohmen2021,Andrade2023,Hu2020,Hu2022,Eder2022}. Completely reference-free size estimation from monocular cutouts remains rare \cite{Gjergji2020}, because objects that scale \emph{isometrically} are optically ambiguous: a miniature toy car and a full-scale car produce identical silhouettes under appropriate camera magnification \cite{standley17a}.
+
+Reference-free size inference becomes physically well-posed, however, when body size co-varies \emph{allometrically} with body shape, so that relative morphological proportions encode absolute scale. A textbook biological example is provided by workers of eusocial leaf-cutter ants (Tribe Attini) \cite{Wetterer1991,Wilson1980,Wilson1983,Imirzian2024}. Within a single colony of \textit{Atta vollenweideri}, sterile workers vary by more than two orders of magnitude in body mass ($\sim 0.4$--$59\,\mathrm{mg}$) \cite{Wetterer1999,Wilson1980,Ferguson-Gow2014}. This continuous polymorphism underpins an intricate division of labour: tiny \emph{minims} tend the fungus garden and brood, medium-sized \emph{medias} harvest and transport vegetation, and massive \emph{majors} (soldiers) defend the colony \cite{Wilson1980,Hoelldobler1990,Hoelldobler2010}. Task allocation is flexible rather than rigid---shifting with food toughness, foraging distance, colony nutritional state, and worker age---and is hypothesised to approach an ergonomic optimum \cite{Wilson1983,Wetterer1994,Oster1978,Roces1996,Clark2006,Waller1982}.
+
+Testing these ergonomic hypotheses quantitatively requires measuring worker size--frequency distributions across thousands of active individuals. Manual extraction and weighing is slow and disruptive \cite{Wetterer1991,Billick2002}. To bypass physical weighing, E.O.\ Wilson famously trained himself to estimate \textit{Atta} head width by eye with the aid of a pinned reference table, reporting $90\,\%$ accuracy across $24$ size classes \cite{Wilson1980}. Yet manual visual scoring cannot scale to continuous, multi-hour monitoring of busy foraging trails.
+
+Here, we ask to what extent modern deep vision models can automate reference-free body mass estimation directly from cropped images of freely moving \textit{Atta vollenweideri} workers (\textit{Wilson Only Looks Once}, WOLO). Beyond headline accuracy, we address two foundational methodological questions: (i) how reliably models generalise to genuinely novel individuals, substrates, mass bins, and external colonies when video-tracked frames are grouped strictly by individual identity; and (ii) whether trained networks rely on apparent pixel footprint (acting as implicit rulers) or genuinely leverage scale-invariant allometric morphology. We show that modern pretrained vision backbones trained with scale-symmetric continuous objectives achieve accurate, well-calibrated, zero-shot mass estimation on real foraging trails, recover colony-level biomass distributions to within $4\%$, outperform human annotators by a wide margin even on single raw frames, and run three orders of magnitude faster.
+
+%%=============================================================================
+%%  2. METHODS
+%%=============================================================================
+\section{Methods}\label{sec:methods}
+
+\subsection{Datasets and Individual-Disjoint Evaluation Protocols}\label{sec:datasets}
+
+We curated three real-image datasets of \textit{Atta vollenweideri} workers (weighed to $\pm 0.1\,\mathrm{mg}$ on an Ohaus Explorer OBX-223 balance) alongside two computer-generated synthetic training pools rendered via \textit{scAnt} photogrammetry and \textit{replicAnt} \cite{Plum2021,Plum2023} (Table\,\ref{tab:datasets}; Fig.\,\ref{fig:datasets}\,A--B). Full hardware schematics, camera synchronisation procedures, and 3D-scanning protocols are detailed in Supplementary Information Section~S1 (Figs.\,S1--S2).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Summary of real and synthetic \textit{Atta vollenweideri} datasets.} All cutouts are centred $128\times 128\,\mathrm{px}$ crops without absolute scale markers. Note that \textit{Test-A} covers $16/20$ mass classes (no individuals $>25.3\,\mathrm{mg}$).}\label{tab:datasets}
+{\scriptsize\setlength{\tabcolsep}{2.0pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Role} & \textbf{Cameras \& Visual Context} & \textbf{Ants} & \textbf{Cutouts} & \textbf{Mass [mg]} \\
+\midrule
+\textit{MultiCamAnts} & \makecell[l]{Train/Val/\\ID/LOEO} & \makecell[l]{D850, OAK-D, C920 (3 views);\\5 substrates (plain--forest)} & 100 & 2,999,421 & 0.4--50.7 \\
+\textit{Test-B} & \makecell[l]{Zero-shot\\OOD} & \makecell[l]{OAK-D (top-down, 30\,fps);\\crowded trail, occlusions} & 153 & 30,506 & 0.5--58.8 \\
+\textit{Test-A} & \makecell[l]{Zero-shot\\OOD} & \makecell[l]{D7000, C920 (mono, 0.33\,Hz);\\single ant, white Petri dish} & 140 & 4,944 & 0.2--25.3 \\
+\makecell[l]{\textit{replicAnt}\\(simple)} & \makecell[l]{Synthetic\\aug.} & \makecell[l]{Virtual UE5 cameras;\\70\% scatterers removed} & 200$^\dagger$ & 910,000 & 1.1--47.1 \\
+\makecell[l]{\textit{replicAnt}\\(standard)} & \makecell[l]{Synthetic\\aug.} & \makecell[l]{Virtual UE5 cameras;\\full procedural foliage} & 200$^\dagger$ & 719,104 & 1.1--47.1 \\
+\botrule
+\multicolumn{6}{@{}p{0.97\textwidth}}{\scriptsize $^\dagger$Simulated population of 200 individuals derived from 20 photogrammetrically scanned specimens ($\pm 10\%$ scale variation).}
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig1_Datasets_Protocol.pdf}
+\caption{\textbf{Input image cutouts, body-mass distributions, and individual-disjoint evaluation protocols.} (A) Representative $128\times 128\,\mathrm{px}$ cutouts across all five $\log_{10}$-spaced mass classes and all four datasets; exact individual mass is shown beneath each crop. (B) Linear and $\log_{10}$-scaled body-mass distributions across datasets, with dotted lines marking the four boundaries separating the five human-survey mass classes and blue rug ticks indicating the $20$-class centres. (C) Four individual-disjoint evaluation protocols grouped strictly by \texttt{ant\_id} (ID 5-fold, LOEO 5-fold, LMO, and zero-shot OOD) alongside the within-individual temporal-split diagnostic.}\label{fig:datasets}
+\end{figure}
+
+\paragraph{Individual-disjoint evaluation protocols.}
+In \textit{MultiCamAnts}, five distinct sets of $20$ workers ($100$ unique individuals total; one per $\log_{10}$-spaced mass class) were each recorded for $10{,}000$ synchronised frames across three cameras on one of five backgrounds (\textit{plain}, \textit{dry soil}, \textit{dry leaves}, \textit{brown forest}, and \textit{plain with leaf fragments}). Because continuous video tracking yields thousands of closely correlated frames per worker, partitioning frames from the same individual across training and test sets risks confounding mass generalisation with individual-specific traits (such as cuticle wear or habitual posture). To assess genuine generalisation to novel specimens, we group all frames strictly by unique individual identity (\texttt{ant\_id}) and define four complementary evaluation protocols (Fig.\,\ref{fig:datasets}\,C):
+\begin{enumerate}
+  \item \textbf{ID 5-Fold (Unseen Individuals):} Stratified in a Latin-square design across background and mass class so each fold trains on $60$ ants, validates on $20$ ants (used exclusively for checkpoint selection), and tests on $20$ completely unseen ants. Pooling out-of-fold predictions across all five folds evaluates all $n=100$ individuals strictly out of fold.
+  \item \textbf{LOEO 5-Fold (Leave-One-Environment-Out):} Each fold holds out one entire recording substrate (and its $20$ unique ants) as the test set, training on $60$ ants and validating on $20$ ants drawn strictly from the remaining four substrates.
+  \item \textbf{LMO (Leave-Mass-Classes-Out):} Holds out four non-adjacent intermediate mass classes (classes $3, 7, 11, 15$; $20$ ants spanning $1.9$--$24.0\,\mathrm{mg}$) to test whether continuous models truly interpolate across never-seen sizes rather than memorising discrete training weights.
+  \item \textbf{Zero-Shot OOD (\textit{Test-B} and \textit{Test-A}):} Fixed external benchmarks featuring unseen colonies, unseen cameras, and either crowded foraging-trail occlusions (\textit{Test-B}) or stark monochrome single-ant imagery (\textit{Test-A}).
+\end{enumerate}
+To quantify the practical importance of grouping by individual identity, we additionally run a controlled 5-fold \textbf{within-individual temporal-split diagnostic} (training on the first $80\%$ of frames per training ant, and comparing test error on the held-out final $20\%$ of frames from those same individuals against the $20$ strictly unseen test ants).
+
+\subsection{Architectures, Objectives, and Training Protocol}\label{sec:arch}
+
+To disentangle the roles of inductive bias, pretraining paradigm, input resolution, and loss formulation, we benchmarked eight vision backbones under a single unified PyTorch pipeline (Fig.\,\ref{fig:arch}):
+\begin{itemize}
+  \item \textbf{Custom scratch CNNs:} \textit{Scratch-CNN} (a custom three-block VGG-style CNN with $17.1\mathrm{M}$ parameters, $98.2\%$ concentrated in \texttt{Flatten(32768)->Dense(512)}; SI Table\,S2) and a structural pooling control, \textit{Scratch-CNN (GAP)} ($0.30\mathrm{M}$ parameters), replacing \texttt{Flatten} with spatial \texttt{GlobalAveragePooling2D}.
+  \item \textbf{Classic ImageNet-1k CNNs:} \textit{ResNet-18} ($11.2\mathrm{M}$) \cite{He2016ResNet} and \textit{EfficientNet-B0} ($4.0\mathrm{M}$) \cite{Tan2019EfficientNet}.
+  \item \textbf{Supervised modern backbones:} \textit{ConvNeXt-Tiny} (ImageNet-22k, $27.8\mathrm{M}$) \cite{Liu2022ConvNeXt} and \textit{ViT-Small/16} (ImageNet-21k, $21.7\mathrm{M}$) \cite{Dosovitskiy2021ViT}.
+  \item \textbf{Self-supervised foundation backbones:} \textit{ConvNeXt-Tiny} and \textit{ViT-Small/16} pretrained with DINOv3 \cite{Simeoni2025DINOv3}.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig2_Architecture_Pipeline.pdf}
+\caption{\textbf{WOLO architectural comparison and training objectives.} (A) Input $128\times 128$ (or $224\times 224$) cutouts drawn from real and \textit{replicAnt} pools under controlled augmentation regimes. (B) Four backbone families trained under an identical individual-disjoint protocol, highlighting self-supervised DINOv3 encoders. (C) Interchangeable heads for continuous $\log_{10}$-Huber regression ($1\times 1$), distributional HL-Gauss ($64\times 1$), and human-parity 5-class cross-entropy ($5\times 1$). (D) Scaled loss weighting for continuous regression residuals (top) and Gaussian bin smoothing targets for HL-Gauss (bottom).}\label{fig:arch}
+\end{figure}
+
+\paragraph{Loss formulations.}
+Because worker body mass spans $>100\times$, standard linear Mean Squared Error,
+\begin{equation}
+  \mathcal{L}_{\text{lin-MSE}} = \frac{1}{N}\sum_{i=1}^{N} (m_i - \hat{m}_i)^2,
+\end{equation}
+penalises squared absolute errors in milligrams and therefore weights a $50\,\mathrm{mg}$ major $2{,}500\times$ more heavily than a $1\,\mathrm{mg}$ minim for the same relative error. Conversely, training directly on MAPE introduces asymmetric underprediction bias. We therefore formulate mass estimation in $\log_{10}$-mass space ($z_i = \log_{10} m_i$) using a scale-symmetric Huber loss \cite{Huber1964} ($\delta = 0.08\,\mathrm{dex}$, corresponding to $\approx 20\%$ relative error):
+\begin{equation}
+  \mathcal{L}_{\log\text{-Huber}}(r_i) = \begin{cases}
+    \frac{1}{2} r_i^2, & |r_i| \le \delta, \\
+    \delta\bigl(|r_i| - \frac{1}{2}\delta\bigr), & |r_i| > \delta,
+  \end{cases}
+  \qquad r_i = \hat{z}_i - z_i.
+\end{equation}
+We benchmark $\log_{10}$-Huber directly against $\log_{10}$-MSE, linear MSE, direct MAPE loss, a $64$-bin distributional \textit{HL-Gauss} head ($\sigma = 0.75$ bins; formulation in SI Section~S4) \cite{Imani2018HLGauss,Farebrother2024StopRegressing}, and a dedicated 5-class cross-entropy head for human-survey parity.
+
+\paragraph{Training details and augmentations.}
+All models were trained with AdamW \cite{Loshchilov2019AdamW} (weight decay $10^{-2}$, cosine decay with linear warmup, mixed precision \texttt{bf16}, batch size $256$, $120{,}000$ balanced real-ant crops per epoch for $20$ epochs; learning rate $10^{-4}$ for pretrained encoders and $3\times 10^{-4}$ for scratch CNNs). Best checkpoints were selected strictly by validation ant-median $\log_{10}\mathrm{MAE}$. To probe invariance mechanisms, we tested five augmentation regimes: \texttt{none}, \texttt{standard} (random horizontal/vertical flips, $360^\circ$ rotation, $\pm 6\,\mathrm{px}$ translation, mild brightness/contrast jitter), \texttt{photo\_gray} (\texttt{standard} plus stronger white-balance/gamma/photometric jitter, $15\%$ random greyscale, and mild blur), \texttt{scale\_mild} (\texttt{photo\_gray} plus isotropic log-uniform crop zoom in $[0.9, 1.1]\times$), and \texttt{scale\_strong} (\texttt{photo\_gray} plus isotropic zoom in $[0.5, 2.0]\times$). For synthetic data ablations, \textit{replicAnt} samples (\texttt{simple}, \texttt{standard}, or \texttt{all}) were mixed at $35\%$ per batch (and also evaluated in a zero-shot \texttt{synth-only} regime with zero real training frames).
+
+\subsection{Evaluation Metrics and Mechanistic Diagnostics}\label{sec:metrics}
+
+Because worker body mass spans more than two orders of magnitude, linear error metrics can be dominated by the heaviest majors. We therefore evaluate every model with a scale-symmetric metric suite reported at both \textbf{single-frame} and \textbf{per-individual track-median} levels:
+\begin{itemize}
+  \item \textbf{Primary accuracy:} $\log_{10}\mathrm{MAE} = \frac{1}{n}\sum_i |\hat{z}_i - z_i|$ (in decades, $\mathrm{dex}$) and its multiplicative equivalent, Geometric Mean Fold Error $\mathrm{GMFE} = 10^{\log_{10}\mathrm{MAE}}$ (where $0.05\,\mathrm{dex} \approx 1.12\times$, i.e.\ $12\%$ multiplicative error, symmetric between over- and under-estimation).
+  \item \textbf{Secondary accuracy \& calibration:} MAPE, MedAPE, $R^2_{\log_{10}}$, Spearman rank correlation $\rho$, calibration slope in $\log_{10}$ space, and 5-class categorical accuracy using exact human-survey edges $[0, 2.15, 4.70, 10.25, 24.40, \infty)\,\mathrm{mg}$.
+  \item \textbf{Repeatability (precision):} Within-individual $\log_{10}$ standard deviation and Shrout--Fleiss Intraclass Correlation ($\mathrm{ICC}_{\log_{10}}$) \cite{Shrout1979ICC} across all frames of each individual, multi-frame convergence across $k \in \{1, 5, 20, 50, \text{all}\}$ frames, plus cross-camera instantaneous agreement on exact synchronised triplets (\textit{Nikon D850}, \textit{OAK-D}, \textit{C920}).
+  \item \textbf{Colony-level distribution recovery:} Wasserstein-$1$ distance ($W_1$) in $\log_{10}$-mass space, two-sample Kolmogorov--Smirnov statistic, and total colony biomass error on OOD \textit{Test-B}.
+  \item \textbf{Mechanistic scale-response probe:} At test time, every test cutout is digitally zoomed by factor $s \in \{0.60, 0.75, 0.85, 1.00, 1.15, 1.35, 1.60\}$ and centred in the $128\times 128$ window. The local response slope $\beta = \mathrm{d}\log_{10}\hat{m}/\mathrm{d}\log_{10}s$ directly separates an isometric volume ruler ($\beta = 3$), a 2D pixel-area ruler ($\beta = 2$), and a purely scale-invariant allometric shape estimator ($\beta = 0$).
+\end{itemize}
+Uncertainty on pooled out-of-fold metrics ($n=100$ individuals) and OOD \textit{Test-B} ensembles ($n=153$) is quantified via $10{,}000$-resample ant-cluster bootstrap $95\%$ confidence intervals and two-sided paired Wilcoxon signed-rank tests.
+
+\subsection{Human Benchmark}\label{sec:human_method}
+
+To place model performance in practical context, $n=14$ participants ($5$ leaf-cutter ant researchers self-declared as experts, $9$ non-experts) completed an anonymised online 5-class estimation survey (SI Fig.\,S4). After $20$ feedback-guided training images ($1$ per 20-class mass bin), participants classified $30$ unguided test cutouts ($10$ \textit{MultiCamAnts}, $10$ \textit{Test-A}, $10$ \textit{Test-B}) using a static five-class reference panel, taking $\approx 6\,\mathrm{s}$ per image. Because participants saw only a single frame per trial, we compare humans against \textbf{strict single-frame} model predictions (matched 1/3 \textit{ID} + 1/3 \textit{Test-B} + 1/3 \textit{Test-A} mix) alongside multi-frame track medians.
+
+%%=============================================================================
+%%  3. RESULTS AND DISCUSSION
+%%=============================================================================
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Baseline Diagnostics: Foreground Pixel Area and Frame- vs.\ Individual-Level Splitting}\label{sec:res_baselines}
+
+Before comparing architectures, we establish two foundational baselines. First, a non-deep foreground pixel-area regressor (SI Table\,S1) explains moderate mass variance on clean arenas (\textit{plain}: $R^2_{\log_{10}} = 0.677$, $\log_{10}\mathrm{MAE} = 0.218\,\mathrm{dex}$; \textit{dry soil}: $R^2 = 0.659$), but collapses completely under visual clutter (\textit{plain with leaf fragments}: $R^2 = -0.019$; \textit{brown forest}: $R^2 = -0.077$; pooled \textit{MultiCamAnts}: $R^2 = 0.052$) and on crowded OOD trails (\textit{Test-B}: $R^2 = -0.458$). Reference-free mass estimation under realistic trail clutter therefore requires learned visual representations rather than simple silhouette area.
+
+Second, our 5-fold temporal-split diagnostic demonstrates why grouping frames by individual identity is essential when benchmarking high-capacity vision models on video-tracked animals (Fig.\,\ref{fig:diagnostics}\,A; SI Table\,S7). Evaluating the exact same trained \textit{ConvNeXt-Tiny} (DINOv3) checkpoints on held-out temporal frames of seen training ants yields a track-median error of $0.038 \pm 0.008\,\mathrm{dex}$ ($9.9\%$ MAPE, $R^2 = 0.985$), compared with $0.086 \pm 0.015\,\mathrm{dex}$ ($22.1\%$ MAPE, $R^2 = 0.949$) on strictly unseen individuals---a $\mathbf{2.25\times}$ gap (up to $3.38\times$ on individual folds; $2.10\times$ at the single-frame level, $0.069$ vs.\ $0.146\,\mathrm{dex}$). The lower-capacity \textit{Scratch-CNN} (Fold~0) exhibits a smaller but still substantial $1.40\times$ gap ($0.080$ vs.\ $0.112\,\mathrm{dex}$), confirming that frame-level splits overstate true generalisation to novel specimens. All benchmarks below therefore evaluate strictly unseen individuals.
+
+\subsection{Scale-Symmetric Continuous Regression Outperforms Linear Losses and Discrete Binning}\label{sec:res_loss}
+
+On \textit{ConvNeXt-Tiny} (DINOv3, Fold 0; SI Table\,S4), training in $\log_{10}$-mass space decisively outperforms linear regression, direct MAPE optimisation, and $64$-bin distributional classification. Linear MSE degrades both unseen-ID error ($0.082$ vs.\ $0.063\,\mathrm{dex}$ for $\log_{10}$-Huber; $19.0\%$ vs.\ $14.3\%$ MAPE) and OOD \textit{Test-B} accuracy ($0.100$ vs.\ $0.071\,\mathrm{dex}$), reflecting its quadratic overweighting of heavy majors. Direct MAPE optimisation destabilises OOD generalisation (\textit{Test-B} $0.147\,\mathrm{dex}$, $40.1\%$ MAPE, $R^2 = 0.557$), while $64$-bin \textit{HL-Gauss} overfits the $60$ discrete training masses per fold ($0.106\,\mathrm{dex}$ ID; $0.115\,\mathrm{dex}$ \textit{Test-B}). Both $\log_{10}$-Huber and $\log_{10}$-MSE ($0.066\,\mathrm{dex}$ ID, $0.073\,\mathrm{dex}$ \textit{Test-B}) deliver tight, unbiased calibration across the entire $0.4$--$59\,\mathrm{mg}$ spectrum; we adopt $\log_{10}$-Huber ($\delta=0.08$) as our standard objective for its robustness to occluded single-frame outliers.
+
+\subsection{Pretrained Backbones Prevent Domain-Shift Collapse, While Photometric Invariance Stabilises OOD Transfer}\label{sec:res_backbones}
+
+Table\,\ref{tab:main_results} and Fig.\,\ref{fig:results} summarise performance across backbone families, pretraining paradigms, and individual-disjoint protocols. Five clear findings emerge:
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Main benchmark results across individual-disjoint protocols (ant-median $\log_{10}\mathrm{MAE}$ [dex], MAPE [\%], and $R^2_{\log_{10}}$).} Top line per cell: pooled out-of-fold $\log_{10}\mathrm{MAE}$ [95\% bootstrap CI] for ID/LOEO ($n=100$), or per-fold mean $\pm$ SD (5-fold ensemble) for OOD \textit{Test-B} ($n=153$). Bottom line: MAPE ($R^2_{\log_{10}}$). All eight primary models report full 5-fold pooled metrics; italicised entries indicate Fold-0 (\textit{f0}) reference controls.}\label{tab:main_results}
+\input{tables/table_main_benchmark.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig3_Results_Scale.pdf}
+\caption{\textbf{5-fold pooled performance, OOD generalisation, mechanistic scale-response, and backbone ladder.} (A--C) Ant-median log--log parity plots for the top-performing model under each protocol: 5-fold pooled unseen ID (\textit{ConvNeXt-Tiny} IN-22k, $n=100$), 5-fold pooled unseen substrate LOEO (\textit{ConvNeXt-Tiny} IN-22k across all five substrates, $n=100$), and zero-shot OOD \textit{Test-B} (\textit{ConvNeXt-Tiny} DINOv3 \texttt{photo\_gray} 5-fold ensemble, $n=153$). (D) OOD \textit{Test-B} 5-class confusion matrix (mg class centres; $88.9\%$ ant-level accuracy). (E) Mechanistic scale-response curve ($\Delta\log_{10}\hat{m}$ vs.\ $\log_{10}s$) across five augmentation regimes relative to $\beta=3$ (isometric volume), $\beta=2$ (2D pixel area), and $\beta=0$ (pure scale-free allometry). (F) Backbone $\times$ pretraining ladder comparing unseen ID ($95\%$ CI) and zero-shot OOD \textit{Test-B} (ensemble).}\label{fig:results}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Modern large-scale pretrained backbones prevent domain-shift collapse, with complementary in-rig versus OOD strengths.} Across full 5-fold pooled splits ($n=100$; SI Tables\,S6 and S9), the custom \textit{Scratch-CNN} remains competitive on in-distribution unseen individuals ($0.092\,\mathrm{dex}$ ID; paired Wilcoxon vs.\ \textit{ConvNeXt-D3} $p = 0.33$, vs.\ \textit{ConvNeXt-IN22k} $p = 0.070$), but degrades sharply on unseen substrates (LOEO $0.189\,\mathrm{dex}$, $75.0\%$ MAPE, $R^2 = 0.731$---reaching $0.433\,\mathrm{dex}$ on dark camouflaging \textit{brown forest}) and crowded OOD trails (\textit{Test-B} ensemble $0.165\,\mathrm{dex}$, $38.7\%$ MAPE), while classic IN-1k \textit{EfficientNet-B0} trails at $0.098\,\mathrm{dex}$ ID, $0.092\,\mathrm{dex}$ LOEO, and $0.127\,\mathrm{dex}$ \textit{Test-B}. Within the modern pretrained tier, supervised \textit{ConvNeXt-Tiny} (IN-22k) achieves the lowest in-rig unseen-ID error ($0.071\,\mathrm{dex}$ $[0.058, 0.086]$, $18.7\%$ MAPE, $R^2 = 0.964$) and unseen-substrate error (LOEO $0.069\,\mathrm{dex}$, $R^2 = 0.961$; $p = 1.4\times 10^{-13}$ vs.\ \textit{Scratch-CNN}, $p = 1.8\times 10^{-4}$ vs.\ \textit{ConvNeXt-D3}, excelling on \textit{brown forest} at $0.077\,\mathrm{dex}$), followed closely by \textit{ViT-Small} (IN-21k: $0.073$ ID / $0.078$ LOEO) and \textit{ViT-Small} (DINOv3: $0.080$ ID / $0.079$ LOEO; beating \textit{ConvNeXt-D3} $0.090$ on LOEO, $p = 0.029$). Under zero-shot OOD transfer to crowded \textit{Test-B} trails, however, self-supervised \textit{ConvNeXt-Tiny} (DINOv3) transfers more reliably than \textit{ConvNeXt-Tiny} (IN-22k) (a modest, borderline margin for ID-trained ensembles: $0.081$ vs.\ $0.089\,\mathrm{dex}$, Wilcoxon $p = 0.010$ though the bootstrap $95\%$ CI $[-0.0175, +0.0008]$ narrowly includes zero; decisively for LOEO-trained ensembles: $0.075$ vs.\ $0.115\,\mathrm{dex}$, $p = 2.2\times 10^{-14}$) and \textit{ViT-Small} (DINOv3) ($0.081$ vs.\ $0.115\,\mathrm{dex}$, $p = 1.5\times 10^{-7}$). Independent 3-seed replications (SI Table\,S7) confirm tight training reproducibility ($\mathrm{SD} = 0.006$--$0.011\,\mathrm{dex}$).
+  \item \textbf{Photometric and greyscale invariance eliminates OOD lighting drift.} Under \texttt{standard} augmentation, ID-trained modern backbones exhibit elevated cross-fold OOD SD on \textit{Test-B} ($0.033$--$0.068\,\mathrm{dex}$; LOEO-trained models span $0.024$--$0.080\,\mathrm{dex}$), peaking for \textit{ConvNeXt-D3} at $0.118 \pm 0.068\,\mathrm{dex}$ due to a $-0.213\,\mathrm{dex}$ colour-shift bias on fold~2. Adding photometric jitter and $15\%$ random greyscale (\texttt{photo\_gray}) incurs zero statistically significant ID or LOEO cost ($0.084$ vs.\ $0.081\,\mathrm{dex}$ ID, $p = 0.79$; $0.093$ vs.\ $0.090\,\mathrm{dex}$ LOEO, $p = 0.97$) while slashing \textit{Test-B} cross-fold SD by $8.7\times$ to $\mathbf{0.070 \pm 0.008\,\mathrm{dex}}$ (all five folds within $0.062$--$0.078\,\mathrm{dex}$ with near-zero bias; LOEO-trained models similarly stabilise to $0.080 \pm 0.013\,\mathrm{dex}$, ensemble $0.069\,\mathrm{dex}$). The 5-fold ID \texttt{photo\_gray} ensemble reaches $\mathbf{0.060\,\mathrm{dex}}$ ($13.9\%$ MAPE, $R^2 = 0.870$, $88.9\%$ 5-class accuracy), significantly outperforming every alternative model configuration on OOD \textit{Test-B} (paired Wilcoxon vs.\ \textit{ConvNeXt-D3} \texttt{standard}: $p = 1.7\times 10^{-4}$; vs.\ \textit{ViT-S-IN21k}: $p = 6.5\times 10^{-4}$; vs.\ \textit{ConvNeXt-IN22k}: $p = 4.4\times 10^{-7}$; vs.\ \textit{Scratch-CNN}: $p = 2.4\times 10^{-20}$; Fig.\,\ref{fig:results}\,C--D). On the monochrome compound-shift stress test (\textit{Test-A}; SI Table\,S8), error is driven primarily by the low-cost C920 webcam ($\approx 2\times$ DSLR error: $0.261$ vs.\ $0.139\,\mathrm{dex}$ for \textit{ConvNeXt-D3}; $0.272$ vs.\ $0.133\,\mathrm{dex}$ for \textit{ViT-S-D3}).
+  \item \textbf{Spatial flattening acts as a fixed pixel-footprint proxy.} Replacing \textit{Scratch-CNN}'s $32{,}768\to 512$ flatten bottleneck with \texttt{GlobalAveragePooling2D} (\textit{Scratch-CNN (GAP)}) increases unseen-ID error $2.6\times$ ($0.078\to 0.203\,\mathrm{dex}$, $R^2 = 0.791$), LOEO error to $0.299\,\mathrm{dex}$, and OOD \textit{Test-B} error to $0.257\,\mathrm{dex}$ ($R^2 = 0.242$), confirming that shallow scratch CNNs depend heavily on spatially fixed pixel extent.
+  \item \textbf{Continuous models interpolate smoothly across held-out mass bins (LMO).} When four entire interior mass classes ($20$ ants) are excluded from training (Fig.\,\ref{fig:diagnostics}\,A; SI Table\,S7), \textit{ConvNeXt-Tiny} (DINOv3) and \textit{ViT-Small} (DINOv3) predict those never-seen sizes at $0.055\,\mathrm{dex}$ ($12.9$--$13.1\%$ MAPE, $R^2 = 0.964$--$0.966$), confirming continuous morphological interpolation rather than lookup-table memorisation.
+  \item \textbf{Higher input resolution, brief track aggregation, and 3-camera agreement sharply reduce noise and recover colony biomass.} Increasing input resolution from $128^2$ to $224^2$ improves Fold-0 unseen-ID \textit{ConvNeXt-Tiny} (DINOv3) from $0.063$ to $0.053\,\mathrm{dex}$ ($11.7\%$ MAPE, $R^2 = 0.982$). Even at $128^2$, aggregating just $k=5$ frames ($\approx 0.17\,\mathrm{s}$ at $30\,\mathrm{fps}$) drops 5-fold OOD \textit{Test-B} error for \textit{ConvNeXt-D3} (\texttt{photo\_gray}) from $0.120$ to $0.084\,\mathrm{dex}$, with $k=20$ frames ($\approx 0.67\,\mathrm{s}$) capturing $94\%$ of the full-track error reduction ($0.073$ vs.\ $0.070\,\mathrm{dex}$; Fig.\,\ref{fig:diagnostics}\,C). Across $\approx 980{,}000$ synchronised 3-camera frame triples, instantaneous predictions from \textit{Nikon D850} and \textit{OAK-D} correlate tightly ($r = 0.947$; mean difference $0.097\,\mathrm{dex}$). At colony scale on OOD \textit{Test-B} ($n=153$ wild foragers; Fig.\,\ref{fig:diagnostics}\,D), the 5-fold \textit{ConvNeXt-D3} (\texttt{photo\_gray}) ensemble recovers the ground-truth mass-frequency distribution with Wasserstein distance $W_1 = 0.032\,\mathrm{dex}$, statistically indistinguishable empirical CDF ($\mathrm{KS} = 0.085$, $p = 0.64$), and only $\mathbf{-3.9\%}$ total foraging biomass error.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig4_Diagnostics_Ablations.pdf}
+\caption{\textbf{Split-protocol diagnostics, synthetic data ablations, multi-frame convergence, and colony-level biomass recovery.} (A) Within-individual temporal splitting yields $2.25\times$ lower apparent error on \textit{ConvNeXt-D3} (5-fold mean $\pm$ SD) than individual-disjoint evaluation, whereas Leave-Mass-Classes-Out (LMO) tests confirm continuous interpolation across four held-out mass bins ($R^2 > 0.95$). (B) \textit{replicAnt} synthetic augmentation cuts unseen-substrate LOEO error (\textit{dry leaves}) from $0.059$ to $0.045$--$0.048\,\mathrm{dex}$ and transfers zero-shot to OOD \textit{Test-B} even with zero real training images. (C) Error versus aggregated frames per track ($k \in \{1, 5, 20, 50, \text{all}\}$; 5-fold mean $\pm$ SD) and synchronous 3-camera agreement ($N \approx 980\text{k}$ triples). (D) Recovery of the wild OOD \textit{Test-B} worker mass-frequency distribution ($n=153$; $W_1 = 0.032\,\mathrm{dex}$, $\mathrm{KS} = 0.085$, $-3.9\%$ total biomass error).}\label{fig:diagnostics}
+\end{figure}
+
+\subsection{Scale-Invariant Allometric Learning and the Role of \textit{replicAnt} Synthetic Data}\label{sec:res_mechanisms}
+
+Our mechanistic zoom probe directly answers whether networks act as pixel-area rulers or allometric shape estimators (Fig.\,\ref{fig:results}\,E; SI Table\,S3). Under \texttt{none}, \texttt{standard}, and \texttt{photo\_gray} augmentations, \textit{ConvNeXt-Tiny} (DINOv3) exhibits a scale-response slope of $\beta_{\text{ID}} = +1.85$--$+2.14$---exploiting apparent pixel size alongside shape cues because camera magnification in \textit{MultiCamAnts} is bounded. Introducing mild zoom augmentation (\texttt{scale\_mild}, $[0.9, 1.1]\times$) slashes scale sensitivity to $\beta_{\text{ID}} = +0.66$ while simultaneously \textit{improving} Fold-0 unseen-ID accuracy ($0.060\,\mathrm{dex}$, $13.5\%$ MAPE). Under strong zoom randomisation (\texttt{scale\_strong}, $[0.5, 2.0]\times$), scale sensitivity is virtually eliminated on unseen ID ($\beta_{\text{ID}} = +0.08$) and remains near zero on \textit{Test-B} ($\beta_{\text{Test-B}} = -0.18$), while the model still achieves $0.089\,\mathrm{dex}$ ($R^2 = 0.956$) on unseen ID and $0.069\,\mathrm{dex}$ ($R^2 = 0.970$) on unseen substrate LOEO. Aggressive $[0.5, 2.0]\times$ zoom does incur a trade-off on crowded OOD \textit{Test-B} ($0.145$ vs.\ $0.067\,\mathrm{dex}$ under \texttt{photo\_gray}), demonstrating both that deep networks can infer body mass from \textbf{allometric morphology without relying on apparent pixel area} and that practitioners should match zoom augmentation strength (e.g.\ \texttt{photo\_gray} for fixed cameras, \texttt{scale\_mild} for modest altitude drift) to their deployment geometry.
+
+Augmenting real training data with \textit{replicAnt} synthetic imagery reveals a clean, ecologically intuitive interaction with pretrained representations (Fig.\,\ref{fig:diagnostics}\,B; SI Table\,S5). Across full 5-fold splits (Table\,\ref{tab:main_results}), mixing \textit{replicAnt} (\texttt{synth\_all}) modestly lowers \textit{ConvNeXt-Tiny} (DINOv3) unseen-ID point error ($0.081 \to 0.073\,\mathrm{dex}$, $19.2\%$ MAPE, $R^2 = 0.959$; paired Wilcoxon $p = 0.30$), cuts OOD \textit{Test-B} cross-fold SD by $3.0\times$ ($0.118 \pm 0.068 \to 0.099 \pm 0.023\,\mathrm{dex}$, ensemble $0.081 \to 0.072\,\mathrm{dex}$, $p = 0.058$), and significantly improves LOEO-trained zero-shot \textit{Test-B} ensembles ($0.075 \to 0.065\,\mathrm{dex}$, $14.4\%$ MAPE, $p = 0.033$). On Fold-0 ablations, matching synthetic clutter density matters: on LOEO \textit{dry leaves}, both \texttt{synth\_simple} and \texttt{synth\_standard} cut error from $0.059$ to $0.045$--$0.048\,\mathrm{dex}$ ($R^2 = 0.985$--$0.989$), whereas on crowded OOD \textit{Test-B}, dense \texttt{synth\_standard} preserves strong transfer ($0.071\,\mathrm{dex}$, $R^2 = 0.859$) while clutter-stripped \texttt{synth\_simple} degrades ($0.117\,\mathrm{dex}$). Strikingly, training \textbf{exclusively} on synthetic \textit{replicAnt} renders (zero real ants ever observed) still transfers zero-shot to live foraging trails (\texttt{synth\_only\_all} on \textit{Test-B}: $0.194\,\mathrm{dex}$, $R^2 = 0.497$) with near-zero pixel-size reliance ($\beta_{\text{Test-B}} = +0.07$), demonstrating that photogrammetric digital twins encode transferable biological allometry.
+
+\subsection{WOLO Outperforms Human Annotators Even on a Single Raw Frame}\label{sec:res_human}
+
+Figure\,\ref{fig:human} compares human scorers ($n=14$) directly against 5-fold pooled WOLO models under strict single-frame parity as well as track-median aggregation. On the 30-image 5-class survey, human participants achieved $39.8\% \pm 10.2\%$ accuracy and $114.8\% \pm 52.8\%$ MAPE overall ($R^2 = 0.563 \pm 0.20$), with experts ($45.3\%$ ACC, $93.4\%$ MAPE, $R^2 = 0.697$) consistently outperforming non-experts ($37.6\%$ ACC, $126.6\%$ MAPE, $R^2 = 0.497$).
+
+Evaluated strictly on \textbf{single raw frames} across the survey-matched 1/3 \textit{ID} + 1/3 \textit{Test-B} + 1/3 \textit{Test-A} mix, 5-fold \textit{ConvNeXt-Tiny} (DINOv3, \texttt{photo\_gray}) achieves \textbf{$65.4\%$ 5-class accuracy} ($+20.1$ percentage points above human experts; $+25.6$ pp above all humans) and \textbf{$43.2\%$ MAPE} ($2.2\times$ lower than experts), reaching $76.5\%$ single-frame accuracy ($26.8\%$ MAPE) on crowded OOD foraging trails (\textit{Test-B}) and $73.4\%$ on unseen ID ants. Aggregating predictions across each individual's track raises \textit{ConvNeXt-Tiny} (\texttt{standard}) to \textbf{$79.1\%$ survey-mix accuracy} ($88.0\%$ unseen ID, $85.0\%$ \textit{Test-B}, $64.3\%$ \textit{Test-A}) and \textbf{$27.1\%$ MAPE}, while \textit{ConvNeXt-Tiny} (\texttt{photo\_gray}) reaches \textbf{$88.9\%$ accuracy and $13.9\%$ MAPE on OOD \textit{Test-B}}. Crucially, benchmarking a dedicated 5-fold 5-class cross-entropy head (\textit{ConvNeXt-D3}: $60.8\%$ survey-mix 1-frame accuracy, $54.4\%$ MAPE; $63.4\%$ ID / $73.0\%$ \textit{Test-B}; implied $\log_{10}\mathrm{MAE} = 0.161\,\mathrm{dex}$ ID, $0.124\,\mathrm{dex}$ \textit{Test-B}; SI Table\,S7) confirms that binning our continuous $\log_{10}$-Huber regressor outperforms dedicated categorical training on both accuracy and continuous mass precision.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig5_Human_vs_WOLO.pdf}
+\caption{\textbf{Human annotators versus 5-fold WOLO under strict single-frame parity and track-median aggregation.} (A) 5-class categorical accuracy and (B) MAPE comparing \textit{Scratch-CNN} (1-frame), a dedicated 5-class cross-entropy \textit{ConvNeXt-D3} head (1-frame), continuous \textit{ConvNeXt-D3} (\texttt{photo\_gray} 1-frame and track-median; \texttt{standard} track-median), and human scorers ($n=14$; average $\pm$ SD, experts, and non-experts). Diamonds denote the equal 1/3 \textit{ID} + 1/3 \textit{Test-B} + 1/3 \textit{Test-A} survey-matched mix. (C--D) Representative single-frame cutouts accurately estimated (C) and misestimated (D) by \textit{ConvNeXt-D3} (\texttt{photo\_gray}), illustrating that remaining single-frame errors stem from severe occlusion, motion blur, extreme out-of-plane posture, or monochrome domain shift (\textit{Test-A}).}\label{fig:human}
+\end{figure}
+
+Qualitative inspection of single-frame failure cases (Fig.\,\ref{fig:human}\,D) shows that WOLO struggles with the same optical degeneracies that challenge human observers: heavy motion blur, out-of-plane posture obscuring head-to-body proportions, and partial occlusion by neighbouring ants or carried leaf fragments. Crucially, however, while human annotators required $\approx 6\,\mathrm{s}$ per image, \textit{ConvNeXt-Tiny} (DINOv3) runs in \textbf{$6.5\,\mathrm{ms}$ end-to-end latency per single frame} ($\sim 155\,\mathrm{fps}$ serially, $\approx 1{,}000\times$ faster than humans) and processes $>12{,}600\,\mathrm{images\,s^{-1}}$ in batched offline analysis on a single GPU.
+
+%%=============================================================================
+%%  4. CONCLUSION AND OUTLOOK
+%%=============================================================================
+\section{Conclusion and Outlook}\label{sec:conclusion}
+
+Combining individual-disjoint multi-camera evaluation, modern pretrained vision backbones trained under a scale-symmetric $\log_{10}$-Huber objective, photometric invariance for lighting transfer, and mechanistic zoom probes, we demonstrate that automated reference-free body mass estimation in polymorphic leaf-cutter ants is both accurate and practical. Even from a single raw cutout, WOLO outperforms trained human experts by $20$ percentage points in 5-class accuracy with less than half the relative error, while aggregating just $20$ frames ($\approx 0.67\,\mathrm{s}$) captures $94\%$ of the full-track error reduction and full-track 5-fold ensemble predictions recover wild colony foraging biomass to within $3.9\%$ ($13.9\%$ individual MAPE, $R^2 = 0.870$) on unseen trails.
+
+Where sub-$5\%$ absolute single-specimen precision is indispensable, calibrated overhead cameras or pose-based metric rulers remain preferable \cite{standley17a,Ponce2019,Andrade2023}. Yet on busy, uncalibrated foraging trails---where parallax, leaf carriage, and overlapping workers defeat rigid metric calibration---reference-free deep vision models running at $>10^4$ cutouts per second offer a non-intrusive, scalable instrument for studying the ergonomics and division of labour of polymorphic insect societies.
+
+\section*{Data availability}
+All code, individual-disjoint split definitions, and reproduction scripts are openly available on GitHub (\url{https://github.com/FabianPlum/WOLO}, MIT License). All cropped-frame datasets, 3D photogrammetric models, trained checkpoints, and supplementary tables are archived on Zenodo (\url{https://zenodo.org/records/11167521}, \url{https://zenodo.org/records/11167946}, \url{https://zenodo.org/records/14746456}, \url{https://zenodo.org/records/14747391}; CC-BY 4.0).
+
+\section*{Acknowledgements}
+This study was funded by the Imperial College President's PhD Scholarship (to Fabian Plum) and is part of a project that has received funding from the European Research Council (ERC) under the European Union's Horizon 2020 research and innovation programme (Grant agreement No.\ 851705, to David Labonte). We thank Theo Humbeeck for assistance with collecting and annotating \textit{Test-A}, and all participants who volunteered for the human benchmark survey.
+
+\bibliography{all_on_Plumstation,wolo_refs}
+
+\end{document}

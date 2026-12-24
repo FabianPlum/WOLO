@@ -1,0 +1,12 @@
+{\footnotesize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Augmentation Regime} & $\beta_{\text{ID}}$ & $\beta_{\text{B}}$ & \textbf{ID} MAE (MAPE) & \textbf{LOEO} MAE (MAPE) & \textbf{Test-B} MAE ($R^2$) & \textbf{Test-A} \\
+\midrule
+None (raw crops) & +2.14 & +2.14 & 0.077 (19.0\%) & 0.046 (11.5\%) & 0.084 (0.753) & 0.212 \\
+Standard (flip/rot/shift) & +1.85 & +2.46 & 0.063 (14.3\%) & 0.059 (12.9\%) & 0.071 (0.820) & 0.148 \\
+Photo + Greyscale ($p=0.15$) & +1.95 & +2.26 & 0.075 (18.8\%) & 0.078 (20.6\%) & 0.067 (0.860) & 0.215 \\
+Scale Mild ($[0.9, 1.1]\times$) & +0.66 & +0.70 & 0.060 (13.5\%) & 0.089 (24.1\%) & 0.090 (0.788) & 0.182 \\
+Scale Strong ($[0.5, 2.0]\times$) & +0.08 & -0.18 & 0.089 (20.6\%) & 0.069 (16.3\%) & 0.145 (0.599) & 0.194 \\
+\bottomrule
+\end{tabular}}

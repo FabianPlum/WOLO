@@ -25,3 +25,14 @@ EAEAAO/OUTPUTS
 EAEAAO/OUTPUTS/*
 EAEAAO/EXTRACTED_POSE_FEATURE_VECTORS
 EAEAAO/EXTRACTED_POSE_FEATURE_VECTORS/*
+# wolo_v2_ignores
+.venv/
+DATASETS/
+data_cache/
+runs/
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.ckpt
+

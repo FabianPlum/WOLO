@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{caption}
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\title{\textbf{Supplementary Information}\\[0.4em]
+\large \textit{WOLO}: Wilson Only Looks Once --- Estimating ant body mass from reference-free images using deep neural networks}
+
+\author{Fabian Plum$^{1,*}$, Lena Plum$^{2}$, Corvin Bischoff$^{1}$, and David Labonte$^{1,*}$\\[0.4em]
+\small $^{1}$Department of Bioengineering, Imperial College London, London, United Kingdom\\
+\small $^{2}$Federal Highway Research Institute Germany (BASt), Bergisch Gladbach, Germany\\
+\small $^{*}$Corresponding authors: \texttt{fabian.plum18@imperial.ac.uk}, \texttt{d.labonte@imperial.ac.uk}}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{1em}
+\hrule
+\vspace{1.2em}
+
+% =============================================================================
+\section{Detailed Dataset Curation and Recording Hardware}\label{sec:si_datasets}
+% =============================================================================
+
+All biological specimens used in this study were workers of the leaf-cutter ant \textit{Atta vollenweideri} (Forel, 1893) drawn from mature laboratory colonies maintained at Imperial College London ($25\,^\circ\mathrm{C}$, $60\,\%$ relative humidity). Individual body masses were recorded immediately prior to or following filming on an Ohaus Explorer Precision Balance (OBX-223, readability $\pm 0.1\,\mathrm{mg}$). All cropped-frame datasets, 3D models, trained model checkpoints, and supplementary tables are openly archived on Zenodo (\url{https://zenodo.org/records/11167521}, \url{https://zenodo.org/records/11167946}).
+
+\subsection{Real Image Datasets (\textit{MultiCamAnts}, \textit{Test-B}, and \textit{Test-A})}
+
+\begin{enumerate}
+  \item \textbf{\textit{MultiCamAnts} (In-distribution training, validation, and unseen-ant / unseen-substrate benchmarks).}
+  Three cameras---a Nikon D850 fitted with a Nikkor 18--105\,mm lens, a top-down Luxonis OAK-D machine-vision camera, and an angled Logitech C920 webcam---simultaneously recorded ants inside a $250 \times 150 \times 90\,\mathrm{mm}$ acrylic arena at $30\,\mathrm{fps}$ (Fig.\,\ref{fig:si_rig}\,A--C). Recordings were time-synchronised across cameras using a Nikon SB-700 AF Speedlight flash triggered once before animal introduction and again after $10{,}000$ frames (aligned in Adobe After Effects CC 2023). Five visually distinct arena substrates were imaged: \textit{plain}, \textit{plain with leaf fragments}, \textit{brown forest floor}, \textit{dry soil (dirt)}, and \textit{dry leaves}. For each substrate, a fresh set of $20$ unique individuals (one per $\log_{10}$-spaced mass class spanning $0.4$--$50.7\,\mathrm{mg}$; $100$ distinct ants in total) was introduced sequentially in ascending order of body mass so that individual identities could be maintained without physical markers. Top-down OAK-D videos were tracked semi-automatically in \textit{OmniTrax} and projected via calibrated homographies into the Nikon D850 and C920 views, yielding $150{,}000$ full frames ($3\text{ cameras}\times 5\text{ substrates}\times 10{,}000\text{ frames}$) and $2{,}999{,}421$ valid $128\times 128\,\mathrm{px}$ RGB crops across all $100$ individuals.
+
+  \item \textbf{\textit{Test-B} (Out-of-distribution crowded foraging trail).}
+  To evaluate zero-shot generalisation under realistic field-like conditions (overlapping workers, leaf carriage, natural motion blur, and unseen colony lighting), a top-down Luxonis OAK-D camera recorded an active foraging trail inside a $280\times 280\times 90\,\mathrm{mm}$ acrylic walkway connecting a laboratory colony to a bramble-leaf foraging arena (Fig.\,\ref{fig:si_rig}\,G--I). $153$ unique workers ($0.5$--$58.8\,\mathrm{mg}$, spanning all $20$ mass classes) were extracted individually after crossing the camera view, weighed to $\pm 0.1\,\mathrm{mg}$, and tracked post-hoc in \textit{OmniTrax}, yielding $30{,}506$ RGB crops ($\approx 200$ frames per individual).
+
+  \item \textbf{\textit{Test-A} (Out-of-distribution single-ant monochrome laboratory rig).}
+  To probe severe domain shift under minimal contextual cues, $140$ individual workers ($0.2$--$25.3\,\mathrm{mg}$, covering $16$ of the $20$ mass classes; the four heaviest bins $>25.3\,\mathrm{mg}$ are empty) were placed singly in a clean white Petri dish resting directly on the precision balance (Fig.\,\ref{fig:si_rig}\,D--F). Two cameras---a top-down Nikon D7000 with a 105\,mm Micro-Nikkor lens and a Logitech C920 tilted $\approx 30^\circ$ from vertical---captured monochrome crops at $0.33\,\mathrm{Hz}$ (one frame every $3\,\mathrm{s}$), yielding $4{,}944$ valid crops after discarding out-of-focus or escaped frames.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Fig_1_V2.pdf}
+\caption{\textbf{Multi-camera recording hardware and full-frame-to-crop extraction pipeline for \textit{MultiCamAnts} (A--C), \textit{Test-A} (D--F), and \textit{Test-B} (G--I).} Full-frame annotations and semi-automatic tracks were converted into centred $128\times 128\,\mathrm{px}$ cutouts around each focal individual without providing absolute scale markers.}\label{fig:si_rig}
+\end{figure}
+
+\subsection{Synthetic Data Generation (\textit{scAnt} Photogrammetry and \textit{replicAnt})}
+
+Twenty additional workers (distinct from all real training and test individuals, spanning $1.1$--$47.1\,\mathrm{mg}$ across the $20$ mass classes) were digitised as textured 3D meshes using the open-source \textit{scAnt} photogrammetry platform (Fig.\,\ref{fig:si_synth}). Specimens lighter than $4\,\mathrm{mg}$ were photographed with a $75\,\mathrm{mm}$ MPZ Computar lens and custom extension tube; heavier specimens used a $35\,\mathrm{mm}$ lens with a $5\,\mathrm{mm}$ extension ring. A colour-coded $5\times 5\times 5\,\mathrm{mm}$ calibration cube in each scan enabled both colour calibration and metric rescaling. Photogrammetric meshes (3DF Zephyr Lite v2023.03) were cleaned, retopologised to $\sim 10{,}000$ vertices, rigged with a standardised armature in Blender 3.2, and histogram-equalised to harmonise cuticle reflectance.
+
+Using \textit{replicAnt} 1.0 in Unreal Engine 5, a simulated population of $200$ virtual workers ($10$ per base scan with $\pm 10\,\%$ random scale variation) was placed in procedurally randomised 3D environments with varied lighting, camera angles, and ground textures. Two complementary synthetic pools were generated: (i) \textbf{\textit{synth-simple}} ($100{,}000$ full frames, $910{,}000$ cutouts, $70\,\%$ of background scatterers removed to emphasise cuticle/allometry variation) and (ii) \textbf{\textit{synth-standard}} ($100{,}000$ full frames, $719{,}104$ cutouts, full dense clutter and foliage). Small individuals occupying $<10\,\%$ of cutout extent were centred and upsampled so that the major bounding-box axis spanned at least $10\,\%$ of the frame width.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Fig_2_RESUB.pdf}
+\caption{\textbf{Synthetic dataset generation pipeline via \textit{scAnt} and \textit{replicAnt}.} Twenty photogrammetrically scanned, rigged, and histogram-equalised \textit{Atta vollenweideri} 3D models (A--D) were populated into procedurally randomised Unreal Engine environments (E--F) to render $128\times 128\,\mathrm{px}$ labelled cutouts across all $20$ mass classes (G).}\label{fig:si_synth}
+\end{figure}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Body Mass--Length Allometry and Pixel-Area Ruler Baseline}\label{sec:si_allometry}
+% =============================================================================
+
+Across \textit{Atta vollenweideri} workers, body mass $m$ scales approximately isometrically with total body length $L$ ($m \propto L^{3.122}$ on $\log_{10}$-transformed measurements, Fig.\,\ref{fig:si_allometry}), while head width, leg proportions, and thoracic geometry exhibit pronounced positive allometry.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{body_length_V_body_mass.pdf}
+\caption{\textbf{Body mass versus body length across \textit{Atta vollenweideri} workers ($\log_{10}$ scale).} Ordinary least-squares regression on log-transformed measurements yields a scaling exponent of $3.122$ (intercept $-1.25$), consistent with near-isometric whole-body mass scaling alongside caste-specific allometric shape changes.}\label{fig:si_allometry}
+\end{figure}
+
+To quantify how much mass variance can be explained by naive foreground pixel area alone (without learned morphological features), we evaluated a leave-one-ant-out log-linear foreground-area regressor across each \textit{MultiCamAnts} substrate (Table\,\ref{tab:si_pixel_area}). While simple pixel area achieves moderate correlation on uncluttered substrates (\textit{plain}: $R^2=0.677$, \textit{dry soil}: $R^2=0.659$), it fails completely on cluttered backgrounds (\textit{plain with leaf fragments}: $R^2=-0.019$; \textit{brown forest}: $R^2=-0.077$) and collapses entirely on crowded out-of-distribution foraging trails (\textit{Test-B}: $R^2=-0.458$).
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Non-deep foreground pixel-area ruler diagnostic by substrate (leave-one-ant-out, $n=20$ ants per substrate).} Naive pixel-area estimation works partially on clean arenas but collapses under natural visual clutter.}\label{tab:si_pixel_area}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Substrate / Dataset} & \textbf{$n$ ants} & \textbf{Pearson $r$} & \textbf{$\log_{10}\mathrm{MAE}$ [dex]} & \textbf{GMFE} & \textbf{$R^2_{\log_{10}}$} \\
+\midrule
+\textit{MultiCamAnts}: plain           & 20 & 0.851 & 0.218 & $1.65\times$ & $+0.677$ \\
+\textit{MultiCamAnts}: dry soil        & 20 & 0.849 & 0.254 & $1.80\times$ & $+0.659$ \\
+\textit{MultiCamAnts}: dry leaves      & 20 & 0.790 & 0.279 & $1.90\times$ & $+0.535$ \\
+\textit{MultiCamAnts}: leaf fragments  & 20 & 0.380 & 0.436 & $2.73\times$ & $-0.019$ \\
+\textit{MultiCamAnts}: brown forest    & 20 & 0.335 & 0.480 & $3.02\times$ & $-0.077$ \\
+\midrule
+Pooled \textit{MultiCamAnts} (all 5)   & 100 & 0.314 & 0.434 & $2.72\times$ & $+0.052$ \\
+\midrule
+OOD \textit{Test-B} (crowded trail)    & 153 & 0.062 & 0.353 & $2.25\times$ & $-0.458$ \\
+OOD \textit{Test-A} (white Petri dish) & 140 & 0.785 & 0.328 & $2.13\times$ & $-0.494$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Human Survey Protocol}\label{sec:si_human}
+% =============================================================================
+
+Human baseline estimates were collected via an anonymised online questionnaire implemented in \textit{SoSciSurvey} (Fig.\,\ref{fig:si_survey}). Fourteen participants ($n=14$; $5$ self-declared leaf-cutter ant experts and $9$ non-experts) first completed a $20$-image training phase ($1$ randomly drawn frame per 20-class mass bin) with immediate ground-truth feedback, followed by a $30$-image test phase without feedback ($10$ frames from \textit{MultiCamAnts}, $10$ from \textit{Test-A}, and $10$ from \textit{Test-B}). Participants selected among five coarse $\log_{10}$-spaced mass classes (bin edges $[0, 2.15, 4.70, 10.25, 24.40, \infty)\,\mathrm{mg}$; class centres $[1.3, 3.0, 6.8, 15.4, 35.1]\,\mathrm{mg}$) while viewing a static reference lookup panel of one representative specimen per class. Mean response time was $\approx 6\,\mathrm{s}$ per image.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{SUPPLEMENTARY_FIG_1_QUESTIONNAIRE.pdf}
+\caption{\textbf{Interface pages of the human 5-class mass estimation survey.} (A) Welcome and expertise declaration; (B) task instructions and reference lookup panel; (C--D) training-phase feedback screens; (E) transition to testing; (F) unguided test-phase trial. The survey presented $20$ feedback-guided training images and $30$ unguided test images ($10$ per dataset).}\label{fig:si_survey}
+\end{figure}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Scratch-CNN Architecture and Distributional Objective}\label{sec:si_arch}
+% =============================================================================
+
+\subsection{\textit{Scratch-CNN} Architecture and Spatial Flatten Bottleneck}
+
+The from-scratch convolutional baseline (\textit{Scratch-CNN}, Table\,\ref{tab:si_wolocnn}) uses three VGG-style convolutional blocks followed by a $16\times 16\times 128 \to 32{,}768$ flattening operation and a $512$-unit dense layer. Crucially, $16{,}777{,}728$ of its $17{,}078{,}836$ parameters ($98.2\,\%$) reside in this single fully connected layer, enabling the head to encode absolute spatial pixel footprint across the $16\times 16$ feature grid. Replacing \texttt{Flatten} with spatial \texttt{GlobalAveragePooling2D} (\textit{Scratch-CNN (GAP)}, $301{,}108$ parameters) increases Fold~0 unseen-ant $\log_{10}\mathrm{MAE}$ by $2.6\times$ (from $0.078$ to $0.203\,\mathrm{dex}$), confirming that the scratch network relies heavily on spatially fixed footprint templates.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Layer specification of the \textit{Scratch-CNN} baseline ($17{,}078{,}836$ parameters for 20-class output; $17{,}069{,}089$ for scalar regression).}}\label{tab:si_wolocnn}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llr}
+\toprule
+\textbf{Layer (Type)} & \textbf{Output Shape} & \textbf{Parameters} \\
+\midrule
+Input & $(128, 128, 3)$ & 0 \\
+Block 1: $2\times[\mathrm{Conv2D}(32, 3\times 3) + \mathrm{BN} + \mathrm{ReLU}] + \mathrm{MaxPool}(2) + \mathrm{Dropout}$ & $(64, 64, 32)$ & 10,400 \\
+Block 2: $2\times[\mathrm{Conv2D}(64, 3\times 3) + \mathrm{BN} + \mathrm{ReLU}] + \mathrm{MaxPool}(2) + \mathrm{Dropout}$ & $(32, 32, 64)$ & 55,936 \\
+Block 3: $2\times[\mathrm{Conv2D}(128, 3\times 3) + \mathrm{BN} + \mathrm{ReLU}] + \mathrm{MaxPool}(2) + \mathrm{Dropout}$ & $(16, 16, 128)$ & 222,464 \\
+\midrule
+\texttt{Flatten} & $(32{,}768,)$ & 0 \\
+\texttt{Dense(512)} + BN + ReLU + Dropout & $(512,)$ & 16,779,776 \\
+\texttt{Dense(out)} & $(1,)$ or $(5,)$ or $(20,)$ & 513 -- 10,260 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Gaussian Target Smoothing (HL-Gauss)}
+
+For distributional classification over $K$ ordered $\log_{10}$-mass bin centres $\{c_1, \dots, c_K\}$ with uniform spacing $\Delta c$ and Gaussian width $\sigma$, the unnormalised target mass in bin $k$ for ground-truth log-mass $z = \log_{10}(m)$ is first defined as
+\begin{equation}
+  g_k(z) = \exp\!\left(-\frac{(c_k - z)^2}{2\sigma^2}\right), \qquad k \in \{1, \dots, K\},
+\end{equation}
+and subsequently normalised to a valid discrete probability distribution:
+\begin{equation}
+  q_k(z) = \frac{g_k(z)}{\sum_{j=1}^{K} g_j(z)}.
+\end{equation}
+Networks are trained by minimising the cross-entropy $-\sum_{k=1}^K q_k(z)\log p_k(\mathbf{x})$, and continuous mass predictions are decoded via the expectation $\hat{z} = \sum_{k=1}^K p_k(\mathbf{x})\,c_k$, $\hat{m} = 10^{\hat{z}}$.
+
+% =============================================================================
+\section{Extended Ablation Tables and 5-Fold Statistical Summaries}\label{sec:si_ablations}
+% =============================================================================
+
+All tables below are generated programmatically from the $136$ benchmark runs under individual-disjoint evaluation splits.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Augmentation and mechanistic scale-response probe (\textit{ConvNeXt-Tiny} DINOv3, Fold~0).} Local zoom slope $\beta = \mathrm{d}\log_{10}\hat{m}/\mathrm{d}\log_{10}s$ is measured across $s \in [0.85, 1.15]$ on unseen ID and OOD \textit{Test-B}.}\label{tab:si_stageA}
+\input{tables/table_si_stageA_scale.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Loss-function benchmark, $224\times 224$ resolution controls, and \textit{Scratch-CNN (GAP)} structural ablation (Fold~0).}}\label{tab:si_stageB}
+\input{tables/table_si_stageB_losses.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{\textit{replicAnt} synthetic data ablations (Fold~0).} Real+synthetic regimes mix $35\%$ synthetic crops per training batch; zero-shot \texttt{synth-only} models observe zero real training images.}\label{tab:si_stageD}
+\input{tables/table_si_stageD_synth.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Full 5-fold Leave-One-Environment-Out (LOEO) per-substrate breakdown across all eight benchmark models (ant-median $\log_{10}\mathrm{MAE}$ [dex], $n=20$ unseen ants per substrate; pooled $n=100$).}}\label{tab:si_loeo_sub}
+\input{tables/table_si_loeo_per_substrate.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Validation diagnostics and 3-seed training stability.} The temporal vs.\ individual-disjoint split diagnostic compares held-out frames of seen training ants against unseen individuals; Leave-Mass-Classes-Out (LMO) evaluates four excluded interior bins ($1.9$--$24.0\,\mathrm{mg}$); 5-class CE tests dedicated categorical training; 3-seed stability summarises seeds $\{42, 123, 2026\}$ on Fold~0.}\label{tab:si_stageE}
+\input{tables/table_si_stageE_diagnostics.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Compound-shift breakdown on \textit{Test-A} ($n=140$ ants, monochrome single-ant rig) by camera (Nikon D7000 DSLR vs.\ Logitech C920 webcam) and matched mass range ($0.5$--$25.3\,\mathrm{mg}$) across all seven 5-fold backbones.}}\label{tab:si_testa}
+\input{tables/table_si_testa_cameras.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Paired statistical significance tests across full 5-fold pooled unseen ID/LOEO ($n=100$) and 5-fold OOD \textit{Test-B} ensembles ($n=153$).} Mean differences $\Delta\log_{10}\mathrm{MAE}$ (negative favours the first model), $10{,}000$-resample ant-cluster bootstrap $95\%$ CIs, and two-sided paired Wilcoxon signed-rank $p$-values.}\label{tab:si_paired}
+\input{tables/table_si_paired_tests.tex}
+\end{table}
+
+\end{document}

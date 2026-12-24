@@ -1,0 +1,48 @@
+{\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Paired Comparison} & \textbf{Sample} & $\Delta\log_{10}\mathrm{MAE}$ [dex] & \textbf{Bootstrap 95\% CI} & \textbf{Wilcoxon $p$} \\
+\midrule
+ID: ConvNeXt-D3 (std) vs Scratch-CNN & $n=100$ & $-0.0112$ & $[-0.0291, +0.0059]$ & 0.332 \\
+ID: ConvNeXt-D3 (std) vs EffNet-B0 & $n=100$ & $-0.0168$ & $[-0.0326, -0.0013]$ & 0.108 \\
+ID: ConvNeXt-D3 (std) vs ConvNeXt-IN22k & $n=100$ & $+0.0100$ & $[-0.0014, +0.0219]$ & 0.243 \\
+ID: ConvNeXt-D3 (std) vs ViT-S-IN21k & $n=100$ & $+0.0081$ & $[-0.0033, +0.0202]$ & 0.320 \\
+ID: ConvNeXt-D3 (std) vs ViT-S-D3 (std) & $n=100$ & $+0.0005$ & $[-0.0104, +0.0119]$ & 0.547 \\
+ID: ConvNeXt-D3 (photo) vs ConvNeXt-D3 (std) & $n=100$ & $+0.0034$ & $[-0.0127, +0.0189]$ & 0.795 \\
+ID: ConvNeXt-D3 (photo) vs Scratch-CNN & $n=100$ & $-0.0078$ & $[-0.0233, +0.0076]$ & 0.768 \\
+ID: ConvNeXt-D3 (photo) vs ConvNeXt-IN22k & $n=100$ & $+0.0134$ & $[-0.0003, +0.0286]$ & 0.160 \\
+ID: ConvNeXt-D3 (photo) vs ViT-S-IN21k & $n=100$ & $+0.0115$ & $[-0.0009, +0.0246]$ & 0.123 \\
+ID: ConvNeXt-IN22k vs Scratch-CNN & $n=100$ & $-0.0212$ & $[-0.0380, -0.0052]$ & 0.070 \\
+ID: ConvNeXt-D3 (+synth) vs std & $n=100$ & $-0.0075$ & $[-0.0202, +0.0041]$ & 0.297 \\
+ID: Temporal vs Disjoint ConvNeXt-D3 & $n=100$ & $+0.0048$ & $[-0.0059, +0.0153]$ & 0.270 \\
+LOEO: ConvNeXt-D3 (std) vs Scratch-CNN & $n=100$ & $-0.0988$ & $[-0.1353, -0.0654]$ & $<10^{-4}$ \\
+LOEO: ConvNeXt-D3 (photo) vs std & $n=100$ & $+0.0030$ & $[-0.0076, +0.0144]$ & 0.973 \\
+LOEO: ViT-S-D3 (std) vs ConvNeXt-D3 (std) & $n=100$ & $-0.0104$ & $[-0.0201, -0.0004]$ & 0.029 \\
+LOEO: ViT-S-D3 (std) vs Scratch-CNN & $n=100$ & $-0.1092$ & $[-0.1455, -0.0753]$ & $<10^{-4}$ \\
+LOEO: ConvNeXt-IN22k vs Scratch-CNN & $n=100$ & $-0.1196$ & $[-0.1561, -0.0864]$ & $<10^{-4}$ \\
+LOEO: ConvNeXt-IN22k vs ConvNeXt-D3 (std) & $n=100$ & $-0.0208$ & $[-0.0319, -0.0097]$ & $<10^{-3}$ \\
+LOEO: ConvNeXt-IN22k vs ViT-S-D3 (std) & $n=100$ & $-0.0104$ & $[-0.0192, -0.0019]$ & 0.057 \\
+LOEO: ConvNeXt-D3 (+synth) vs std & $n=100$ & $+0.0002$ & $[-0.0105, +0.0116]$ & 0.845 \\
+\midrule
+Test-B (ID): ConvNeXt-D3 (std) vs Scratch-CNN & $n=153$ & $-0.0840$ & $[-0.0988, -0.0697]$ & $<10^{-4}$ \\
+Test-B (ID): ConvNeXt-D3 (std) vs EffNet-B0 & $n=153$ & $-0.0465$ & $[-0.0578, -0.0350]$ & $<10^{-4}$ \\
+Test-B (ID): ConvNeXt-D3 (std) vs ConvNeXt-IN22k & $n=153$ & $-0.0086$ & $[-0.0175, +0.0008]$ & 0.010 \\
+Test-B (ID): ConvNeXt-D3 (std) vs ViT-S-IN21k & $n=153$ & $+0.0035$ & $[-0.0059, +0.0141]$ & 0.819 \\
+Test-B (ID): ConvNeXt-D3 (std) vs ViT-S-D3 (std) & $n=153$ & $-0.0339$ & $[-0.0473, -0.0211]$ & $<10^{-4}$ \\
+Test-B (ID): ConvNeXt-D3 (photo) vs std & $n=153$ & $-0.0212$ & $[-0.0321, -0.0122]$ & $<10^{-3}$ \\
+Test-B (ID): ConvNeXt-D3 (photo) vs Scratch-CNN & $n=153$ & $-0.1052$ & $[-0.1232, -0.0880]$ & $<10^{-4}$ \\
+Test-B (ID): ConvNeXt-D3 (photo) vs ConvNeXt-IN22k & $n=153$ & $-0.0298$ & $[-0.0404, -0.0200]$ & $<10^{-4}$ \\
+Test-B (ID): ConvNeXt-D3 (photo) vs ViT-S-IN21k & $n=153$ & $-0.0177$ & $[-0.0259, -0.0101]$ & $<10^{-3}$ \\
+Test-B (ID): ConvNeXt-IN22k vs Scratch-CNN & $n=153$ & $-0.0754$ & $[-0.0928, -0.0589]$ & $<10^{-4}$ \\
+Test-B (ID): ConvNeXt-D3 (+synth) vs std & $n=153$ & $-0.0085$ & $[-0.0161, -0.0013]$ & 0.058 \\
+Test-B (ID): Temporal vs Disjoint ConvNeXt-D3 & $n=153$ & $+0.0114$ & $[+0.0021, +0.0220]$ & 0.354 \\
+Test-B (LOEO): ConvNeXt-D3 (std) vs Scratch-CNN & $n=153$ & $-0.0917$ & $[-0.1055, -0.0781]$ & $<10^{-4}$ \\
+Test-B (LOEO): ConvNeXt-D3 (photo) vs std & $n=153$ & $-0.0066$ & $[-0.0135, -0.0002]$ & 0.130 \\
+Test-B (LOEO): ViT-S-D3 (std) vs ConvNeXt-D3 (std) & $n=153$ & $+0.0052$ & $[-0.0021, +0.0123]$ & 0.029 \\
+Test-B (LOEO): ViT-S-D3 (std) vs Scratch-CNN & $n=153$ & $-0.0865$ & $[-0.1026, -0.0701]$ & $<10^{-4}$ \\
+Test-B (LOEO): ConvNeXt-IN22k vs Scratch-CNN & $n=153$ & $-0.0522$ & $[-0.0677, -0.0370]$ & $<10^{-4}$ \\
+Test-B (LOEO): ConvNeXt-IN22k vs ConvNeXt-D3 & $n=153$ & $+0.0395$ & $[+0.0315, +0.0475]$ & $<10^{-4}$ \\
+Test-B (LOEO): ConvNeXt-IN22k vs ViT-S-D3 & $n=153$ & $+0.0343$ & $[+0.0236, +0.0448]$ & $<10^{-4}$ \\
+Test-B (LOEO): ConvNeXt-D3 (+synth) vs std & $n=153$ & $-0.0105$ & $[-0.0181, -0.0036]$ & 0.033 \\
+\bottomrule
+\end{tabular}}

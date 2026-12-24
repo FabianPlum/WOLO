@@ -1,0 +1,22 @@
+{\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Training Pool} & \textbf{ID / LOEO} MAE (MAPE, $R^2$) & \textbf{OOD Test-B} MAE (MAPE, $R^2$) & \textbf{Test-A} \\
+\midrule
+Real only (ConvNeXt-D3, ID f0) & 0.063 (14.3\%, 0.974) & 0.071 (15.5\%, 0.820) & 0.148 \\
+Real + synth\_simple (ID f0) & 0.076 (18.7\%, 0.966) & 0.117 (32.7\%, 0.734) & 0.159 \\
+Real + synth\_standard (ID f0) & 0.077 (19.3\%, 0.964) & 0.071 (16.8\%, 0.859) & 0.156 \\
+Real + synth\_all (ID f0) & 0.071 (18.1\%, 0.973) & 0.097 (26.4\%, 0.833) & 0.148 \\
+Real + synth\_all (ViT-D3, ID f0) & 0.069 (17.1\%, 0.977) & 0.106 (28.7\%, 0.764) & 0.158 \\
+\midrule
+Real only (ConvNeXt-D3, LOEO) & 0.059 (12.9\%, 0.980) & 0.099 (21.6\%, 0.818) & 0.163 \\
+Real + synth\_simple (LOEO) & 0.045 (11.0\%, 0.989) & 0.103 (20.9\%, 0.803) & 0.167 \\
+Real + synth\_standard (LOEO) & 0.048 (11.1\%, 0.985) & 0.115 (21.8\%, 0.698) & 0.146 \\
+Real + synth\_all (LOEO) & 0.061 (15.1\%, 0.972) & 0.137 (26.1\%, 0.694) & 0.206 \\
+Real + synth\_all (ViT-D3, LOEO) & 0.080 (21.8\%, 0.956) & 0.100 (21.0\%, 0.772) & 0.159 \\
+\midrule
+Synth-only simple (zero-shot) & 0.320 (56.1\%, 0.450) & 0.274 (46.2\%, 0.106) & 0.230 \\
+Synth-only standard (zero-shot) & 0.477 (109.7\%, -0.103) & 0.326 (69.2\%, -0.274) & 0.277 \\
+Synth-only all (zero-shot) & 0.325 (68.8\%, 0.392) & 0.194 (48.1\%, 0.497) & 0.249 \\
+\bottomrule
+\end{tabular}}
