@@ -49,7 +49,7 @@ Below, we address every point raised in detail.
 - **Critique:** Equation 1 mislabelled Mean Squared Error (MSE) as "absolute prediction error"; task formulation, aggregation, and evaluation metrics were blurred together; and the CRALS Gaussian normalisation equation was mathematically circular.
 - **Action Taken:**
   - Methods are now cleanly partitioned into **Datasets & Zero-Leakage Splits (§2.1)**, **Backbone Architectures & Training Objectives (§2.2)**, **Evaluation Metrics & Mechanistic Probes (§2.3)**, and **Human Benchmark (§2.4)**.
-  - **Equations 1–2** now accurately distinguish linear squared error from scale-symmetric $\log_{10}$-Huber regression, showing mathematically why linear MSE quadratically over-weights heavy majors while $\log_{10}$-Huber treats multiplicative errors symmetrically across the $>100\times$ mass span.
+  - **Equations 1–2** now accurately distinguish linear squared error from scale-symmetric $\log_{10}$-Huber regression, showing mathematically why linear MSE quadratically over-weights heavy majors while $\log_{10}$-Huber treats multiplicative errors symmetrically across two orders of magnitude in body mass.
   - The distributional smoothing objective (**HL-Gauss / CRALS**) is now formulated non-circularly by first defining unnormalised Gaussian weights $g_k(z)$ and then normalising $q_k(z) = g_k(z)/\sum_j g_j(z)$ (SI Eq. S1–S2).
 
 ### 5. Network Architecture (Original Line 171): Scratch VGG with 16.8M-param Flatten & unexplained frozen Xception

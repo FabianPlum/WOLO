@@ -156,7 +156,7 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 <main class="w-stage">
 
 <section class="w-scene" aria-label="Polymorphism">
-<div class="s-head"><div><div class="s-kick">01 · Polymorphism</div><h2>One colony, more than a hundredfold in body mass</h2></div>
+<div class="s-head"><div><div class="s-kick">01 · Polymorphism</div><h2>One colony, two orders of magnitude in body mass</h2></div>
 <p class="s-lede"><i>Atta vollenweideri</i> workers weigh <b>0.4–59 mg</b>, and their proportions change with size. Because shape co-varies <b>allometrically</b> with size, absolute mass becomes readable from a single <b>128 × 128 px</b> crop without a ruler, fixed camera distance or depth sensor.</p></div>
 <div class="s-body g2">
 <figure class="pn span2"><figcaption>Real crops, balance-weighed mass <span>±0.1 mg · ring = crop under the centre line</span></figcaption>
@@ -266,7 +266,7 @@ return{el:el,tiles:tiles,act:null}});
 var R=$('#w-s1r'),xr=lgs(0.3,70,14,326),B=[0.3,2.15,4.7,10.25,24.4,70];
 var br=E('g',{},R),bl=E('line',{x1:xr(.4),x2:xr(.4),y1:28,y2:28,style:'stroke:var(--wfg);stroke-width:1.5'},br),
 bt0=E('line',{x1:xr(.4),x2:xr(.4),y1:23,y2:33,style:'stroke:var(--wfg);stroke-width:1.5'},br),bt1=E('line',{x1:xr(.4),x2:xr(.4),y1:23,y2:33,style:'stroke:var(--wfg);stroke-width:1.5'},br),
-blab=E('text',{x:xr(4.86),y:18,'text-anchor':'middle','font-size':11,'font-weight':700},br,'>100× span · 0.4–59 mg');
+blab=E('text',{x:xr(4.86),y:18,'text-anchor':'middle','font-size':11,'font-weight':700},br,'Two orders of magnitude · 0.4–59 mg');
 for(var c=1;c<=5;c++){E('rect',{x:xr(B[c-1]),y:54,width:xr(B[c])-xr(B[c-1])-1,height:16,rx:3,style:'fill:'+CC[c]},R);E('text',{x:(xr(B[c-1])+xr(B[c]))/2,y:66,'text-anchor':'middle','font-size':10,'font-weight':700,style:'fill:#fff'},R,'C'+c)}
 EDG.forEach(function(e){E('text',{x:xr(e),y:49,'text-anchor':'middle','font-size':8.5,'class':'m'},R,String(e))});
 E('line',{x1:14,x2:326,y1:74,y2:74,'class':'ax'},R);
