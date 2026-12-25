@@ -20,6 +20,17 @@ by [Fabian Plum](https://fabianplum.com/), Lena Plum, Corvin Bischoff & [David L
 
 ---
 
+## What's New (2026 Update)
+
+Explore the full **[WOLO Paper & Project Page](https://fabianplum.github.io/WOLO/)** (interactive benchmark explorer, full-resolution figures, plain-language metric guide, and recommended deployment workflow) or walk through the **[6-Scene Animated Paper Story](https://fabianplum.github.io/WOLO/story.html)**.
+
+- **Biologist-first paper & project page:** Rewrote the manuscript ([PDF](https://fabianplum.github.io/WOLO/assets/WOLO_manuscript.pdf)) and [paper page](https://fabianplum.github.io/WOLO/) for ant and behavioural ecology researchers, adding a plain-language metric guide (`dex`, `GMFE`, `MAPE`/`MedAPE`, `R²`, `W1`/`KS`/colony biomass, scale slope `β`, and `ID`/`LOEO`/`LMO`/`Test-B`).
+- **Clear recommendation for foraging workflows:** Drop-in recipe for [OmniTrax](https://github.com/FabianPlum/omni_trax) + released **`ConvNeXt-Tiny` (DINOv3, `photo_gray`, real-only)** weights with `≥20`-frame track-median aggregation (`0.060 dex` ≈ ±15% full-track 5-fold ensemble; `−3.9%` wild colony biomass error; `6.5–8.7 ms/frame` live single-fold inference).
+- **Unambiguous synthetic data (*replicAnt*) verdict:** Clarified that the top wild-trail model uses **real data only**, while pinpointing where 35% *replicAnt* synthetic data deliver major gains (missing substrates `LOEO → Test-B`: `0.076 → 0.065 dex`, *p* = `0.033`; missing size classes `LMO → Test-B`: `0.099 → 0.073 dex`; zero-real-data species bootstrapping: `R² = 0.497`).
+- **136-run individual-disjoint benchmark & updated checkpoints:** Strict `ant_id`-grouped evaluation across 8 vision backbones and 6 objectives, with 5-fold weights prepared for Zenodo release.
+
+---
+
 ## Overview
 
 Objects that scale isometrically appear identical across magnifications, making reference-free visual size estimation ill-posed. Polymorphic workers of the leaf-cutter ant *Atta vollenweideri* break this symmetry: across more than **two orders of magnitude in body mass (0.4–59 mg)**, their body proportions vary allometrically with size.
