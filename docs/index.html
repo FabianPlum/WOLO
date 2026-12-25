@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WOLO: Wilson Only Looks Once · Reference-free ant body mass estimation</title>
+  <meta name="description" content="WOLO (Wilson Only Looks Once): estimating Atta vollenweideri worker body mass from reference-free 128×128 px images with deep neural networks. Paper, datasets, checkpoints, code and an interactive benchmark explorer.">
+  <meta name="author" content="Fabian Plum, Lena Plum, Corvin Bischoff, David Labonte">
+  <meta name="theme-color" content="#1F3A68">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WOLO: Wilson Only Looks Once">
+  <meta property="og:description" content="Estimating ant body mass from reference-free images using deep neural networks. Zero-shot 0.060 dex on wild foraging trails; −3.9% colony biomass error; +20.1 pp over human experts.">
+  <meta property="og:image" content="assets/figures/Fig3_Results_Scale.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3A68'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Apply stored / preferred theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('wolo-theme');
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================== NAV ============================== -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="WOLO home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-name">WOLO <small>Wilson Only Looks Once</small></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#overview" data-spy="overview">Overview</a></li>
+      <li><a href="story.html" class="nav-story">Story</a></li>
+      <li><a href="#results" data-spy="results">Results</a></li>
+      <li><a href="#figures" data-spy="figures">Figures</a></li>
+      <li><a href="#resources" data-spy="resources">Resources</a></li>
+      <li><a href="#cite" data-spy="cite">Cite</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle light / dark">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2 12h2.2M19.8 12H22M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/FabianPlum/WOLO" target="_blank" rel="noopener" aria-label="WOLO on GitHub" title="GitHub repository">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+      </a>
+      <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="top">
+  <div class="container hero-inner">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Open-Source Release · MIT &amp; CC-BY 4.0</span>
+    <h1><span class="wolo">WOLO</span><span class="sep">:</span> Wilson Only Looks Once</h1>
+    <p class="hero-sub">Estimating ant body mass from reference-free images using deep neural networks</p>
+
+    <p class="authors">
+      <span class="author">Fabian Plum<sup>1</sup></span>,&ensp;
+      <span class="author">Lena Plum<sup>2</sup></span>,&ensp;
+      <span class="author">Corvin Bischoff<sup>1</sup></span>,&ensp;
+      <span class="author">David Labonte<sup>1</sup></span>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>Department of Bioengineering, Imperial College London, UK</span>
+      <span><sup>2</sup>Federal Highway Research Institute Germany (BASt), Bergisch Gladbach, Germany</span>
+    </p>
+
+    <div class="cta-row">
+      <a class="pill primary" href="story.html">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+        Watch Animated Paper Story
+      </a>
+      <a class="pill" href="assets/WOLO_manuscript.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        Paper PDF
+      </a>
+      <a class="pill" href="assets/WOLO_Supplementary_Information.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+        Supplementary PDF
+      </a>
+      <a class="pill" href="https://github.com/FabianPlum/WOLO" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+        Code (GitHub)
+      </a>
+      <a class="pill" href="#resources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8v-13M4 12c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8"/></svg>
+        Datasets (Zenodo)
+      </a>
+    </div>
+
+    <!-- Specimen teaser strip -->
+    <div class="specimens" aria-labelledby="specTitle">
+      <div class="spec-head">
+        <div class="spec-title" id="specTitle"><strong>Real <em>Atta vollenweideri</em> workers</strong> · 128×128 px reference-free cutouts, <span class="mono">1.2 mg → 36.8 mg</span></div>
+        <div class="seg" role="group" aria-label="Choose specimen dataset">
+          <button type="button" data-spec="id" aria-pressed="true">MultiCamAnts</button>
+          <button type="button" data-spec="testb" aria-pressed="false">OOD Test-B</button>
+        </div>
+      </div>
+      <div class="spec-grid" id="specGrid" aria-live="polite"></div>
+      <div class="spec-axis" aria-hidden="true">
+        <div class="axis-track" id="specAxis"><div class="axis-line"></div></div>
+        <div class="axis-ticks"><span>1 mg</span><span>2</span><span>5</span><span>10</span><span>20</span><span>50 mg</span></div>
+        <div class="axis-legend"><span><i class="lt"></i>Ground truth (balance)</span><span><i class="lp"></i>WOLO prediction</span></div>
+      </div>
+      <p class="spec-note" id="specNote">Unseen individuals from the multi-camera recording rig (<em>MultiCamAnts</em>), one per 5-class mass bin. Positions on a log<sub>10</sub>-mass axis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== KEY RESULTS ============================== -->
+<section class="results-strip" aria-label="Key results">
+  <div class="container">
+    <div class="metric-grid">
+      <article class="metric reveal" style="--c: var(--teal)">
+        <div class="m-label">Zero-shot OOD trail</div>
+        <div class="m-value">0.060<span class="unit">dex</span></div>
+        <div class="m-sub">13.9% MAPE · 88.9% 5-cl ACC</div>
+        <p class="m-desc">Zero-shot OOD foraging trail (<em>Test-B</em>, <i>n</i>&nbsp;=&nbsp;153) with the 5-fold ensemble.</p>
+      </article>
+      <article class="metric reveal" style="--c: var(--emerald)">
+        <div class="m-label">Colony biomass</div>
+        <div class="m-value">−3.9<span class="unit">%</span></div>
+        <div class="m-sub">W<sub>1</sub> = 0.032 dex · KS = 0.085, <i>p</i> = 0.64</div>
+        <p class="m-desc">Mass-frequency distribution of a wild colony recovered (<i>n</i>&nbsp;=&nbsp;153); total biomass error shown.</p>
+      </article>
+      <article class="metric reveal" style="--c: var(--coral)">
+        <div class="m-label">vs. human experts</div>
+        <div class="m-value">+20.1<span class="unit">pp</span></div>
+        <div class="m-sub">65.4% single-frame survey-mix ACC · 76.5% <i>Test-B</i></div>
+        <p class="m-desc">At <strong>6.5&nbsp;ms</strong>/frame (~1,000× faster than humans, &gt;12,600&nbsp;img/s batched).</p>
+      </article>
+      <article class="metric reveal" style="--c: var(--navy)">
+        <div class="m-label">OOD stability</div>
+        <div class="m-value">8.7<span class="unit">×</span></div>
+        <div class="m-sub">0.118±0.068 → 0.070±0.008 dex</div>
+        <p class="m-desc">Less cross-fold variance on OOD data with photometric + greyscale invariance (<span class="mono">photo_gray</span>).</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== OVERVIEW ============================== -->
+<section class="section alt" id="overview">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Paper overview</div>
+      <h2>Size from shape, without a ruler</h2>
+      <p class="lede">Objects that scale isometrically look identical at every magnification. Leaf-cutter ant workers do not: across more than two orders of magnitude in body mass (0.4–59&nbsp;mg) their proportions change allometrically. Inspired by E.O. Wilson’s visual size-classification experiments, WOLO tests how far modern vision models can read continuous body mass directly from reference-free cutouts.</p>
+    </div>
+
+    <div class="contrib-grid">
+      <article class="contrib reveal">
+        <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <div>
+          <h3>Datasets at scale</h3>
+          <p>Over 3.0M multi-camera real cutouts (<em>MultiCamAnts</em>: 100 weighed workers, 3 synchronised cameras, 5 substrates), 1.63M synthetic <em>replicAnt</em> renders from photogrammetric digital twins, and two zero-shot OOD benchmarks: a crowded foraging trail (<em>Test-B</em>) and monochrome single-ant imagery (<em>Test-A</em>).</p>
+          <div class="chips"><span class="chip">2,999,421 real</span><span class="chip">1,629,104 synthetic</span><span class="chip">393 weighed ants</span></div>
+        </div>
+      </article>
+      <article class="contrib reveal">
+        <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c.6-3 2.6-5 5-5s4.4 2 5 5M12 20c.6-3 2.6-5 5-5s4.4 2 5 5"/><path d="M12 4v16" stroke-dasharray="2 2.4"/></svg></div>
+        <div>
+          <h3>Individual-disjoint evaluation</h3>
+          <p>All frames are grouped strictly by <span class="mono">ant_id</span> across ID 5-fold, leave-one-environment-out (LOEO), leave-mass-classes-out (LMO) and zero-shot OOD protocols. A within-individual temporal-split diagnostic reports <strong>2.25×</strong> lower error on seen workers than on unseen ones (0.038 vs. 0.086&nbsp;dex), so frame-level splits overstate how well models generalise.</p>
+          <div class="chips"><span class="chip">ID 5-fold</span><span class="chip">LOEO 5-fold</span><span class="chip">LMO</span><span class="chip">Zero-shot OOD</span></div>
+        </div>
+      </article>
+      <article class="contrib reveal">
+        <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 17c3-.2 4.5-9 8-9s5 8.8 8 9"/><path d="M12 4v4"/></svg></div>
+        <div>
+          <h3>Scale-symmetric log<sub>10</sub>-Huber &amp; <span class="mono">photo_gray</span> transfer</h3>
+          <p>A Huber loss in log<sub>10</sub>-mass space (δ&nbsp;=&nbsp;0.08&nbsp;dex) beats linear MSE, direct MAPE and 64-bin HL-Gauss. Eight backbones, six objectives and 136 trained models in total. Photometric and greyscale jitter (<span class="mono">photo_gray</span>) costs nothing measurable in-rig and stabilises zero-shot trail transfer.</p>
+          <div class="chips"><span class="chip">8 backbones</span><span class="chip">6 objectives</span><span class="chip">136 models</span></div>
+        </div>
+      </article>
+      <article class="contrib reveal">
+        <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/></svg></div>
+        <div>
+          <h3>Mechanistic allometry zoom probe</h3>
+          <p>Every test cutout is digitally zoomed (<i>s</i>&nbsp;∈&nbsp;0.60–1.60×). The response slope <i>β</i> = d&nbsp;log<sub>10</sub><i>m̂</i>&nbsp;/&nbsp;d&nbsp;log<sub>10</sub><i>s</i> tells a pixel-area ruler (<i>β</i>&nbsp;=&nbsp;2) apart from a scale-free shape reader (<i>β</i>&nbsp;=&nbsp;0). Strong zoom randomisation takes <i>β</i><sub>ID</sub> from <strong>+2.14 → +0.08</strong> while keeping <i>R</i><sup>2</sup> at 0.956–0.970.</p>
+          <div class="chips"><span class="chip">β = 3 volume</span><span class="chip">β = 2 area</span><span class="chip">β = 0 allometry</span></div>
+        </div>
+      </article>
+    </div>
+
+    <a class="story-callout reveal" href="story.html" style="text-decoration:none">
+      <div style="position:relative; z-index:1">
+        <div class="kicker">Interactive showcase</div>
+        <h3>The paper, told in six animated scenes</h3>
+        <p>Explore the 6-scene interactive animated walkthrough of the entire paper: from Wilson’s eye-trained size classes to zero-shot colony biomass recovery on a live foraging trail.</p>
+        <span class="story-cta">Open the animated story <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="story-scenes" aria-hidden="true">
+        <div class="scene"><b>01</b>Allometry as a ruler</div>
+        <div class="scene"><b>02</b>Datasets &amp; cameras</div>
+        <div class="scene"><b>03</b>Disjoint evaluation</div>
+        <div class="scene"><b>04</b>Backbones &amp; losses</div>
+        <div class="scene"><b>05</b>Zoom probe</div>
+        <div class="scene"><b>06</b>Humans vs. WOLO</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============================== BENCHMARK ============================== -->
+<section class="section" id="results">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Interactive benchmark explorer</div>
+      <h2>Eight backbones under individual-disjoint evaluation</h2>
+      <p class="lede">Ant-median log<sub>10</sub>MAE in decades (dex; 0.05&nbsp;dex ≈ 12% multiplicative error). Every value comes from the released metrics file. Click a column header to sort, and use the family chips to filter.</p>
+    </div>
+
+    <div class="bench-controls">
+      <div class="bench-tabs" role="tablist" aria-label="Benchmark view">
+        <button type="button" role="tab" data-view="all" aria-selected="true" aria-controls="benchTable">All 8 Models</button>
+        <button type="button" role="tab" data-view="inrig" aria-selected="false" aria-controls="benchTable">In-Rig ID &amp; LOEO</button>
+        <button type="button" role="tab" data-view="ood" aria-selected="false" aria-controls="benchTable">Zero-Shot OOD Test-B</button>
+        <button type="button" role="tab" data-view="human" aria-selected="false" aria-controls="benchTable">Single-Frame vs. Humans</button>
+      </div>
+      <div class="bench-filters" id="benchFilters" aria-label="Filter by backbone family">
+        <label class="lbl">Family</label>
+      </div>
+    </div>
+    <div class="bench-sub">
+      <p class="view-note" id="viewNote"></p>
+      <div style="display:flex; gap:18px; flex-wrap:wrap">
+        <label class="toggle" id="trainToggleWrap" hidden><input type="checkbox" id="trainLoeo"> Show LOEO-trained ensembles</label>
+        <label class="toggle"><input type="checkbox" id="showCtrl" checked> Fold-0 controls (ResNet-18, Scratch-CNN (GAP))</label>
+      </div>
+    </div>
+    <div class="bench-wrap">
+      <table class="bench" id="benchTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="bench-foot" id="benchFoot"></p>
+
+    <!-- Human parity card -->
+    <div class="parity reveal" id="humans">
+      <div class="parity-left">
+        <div class="kicker" style="color: var(--coral)">Human benchmark</div>
+        <h3>Better than human experts, even on one raw frame</h3>
+        <p>Fourteen participants (5 leaf-cutter ant researchers, 9 non-experts) sorted 30 unguided cutouts into five log-spaced mass classes after 20 training images with feedback. WOLO is scored on <strong>strict single frames</strong> over the same equal ID / <em>Test-B</em> / <em>Test-A</em> mix.</p>
+        <div class="parity-stats">
+          <div class="pstat good"><b>65.4%</b><span>WOLO 1-frame survey-mix ACC</span></div>
+          <div class="pstat bad"><b>45.3%</b><span>Expert annotators ACC</span></div>
+          <div class="pstat good"><b>43.2%</b><span>WOLO MAPE (2.2× lower)</span></div>
+          <div class="pstat bad"><b>93.4%</b><span>Expert annotators MAPE</span></div>
+          <div class="pstat good"><b>6.5 ms</b><span>per frame, end-to-end</span></div>
+          <div class="pstat bad"><b>≈ 6 s</b><span>per image, human</span></div>
+        </div>
+      </div>
+      <div class="parity-right">
+        <div class="hbar-group" id="parityAcc">
+          <h4>5-class accuracy (higher is better)</h4>
+        </div>
+        <div class="hbar-group" id="parityMape">
+          <h4>MAPE (lower is better)</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FIGURES ============================== -->
+<section class="section alt" id="figures">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Publication figures</div>
+      <h2>Figures 1–5 at full resolution</h2>
+      <p class="lede">Click any figure to open the full-resolution viewer. Use <kbd>←</kbd> / <kbd>→</kbd> to move between figures, click the image to zoom, and press <kbd>Esc</kbd> to close.</p>
+    </div>
+    <div class="fig-grid" id="figGrid">
+      <article class="fig-card wide reveal">
+        <button class="fig-thumb" type="button" data-fig="0" aria-label="Open Figure 1 full size">
+          <img src="assets/figures/Fig1_Datasets_Protocol.png" alt="Figure 1: example ant cutouts across mass classes and datasets, body-mass distributions, and individual-disjoint evaluation protocols." loading="lazy" width="2625" height="2660">
+          <span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
+        <div class="fig-body"><span class="fig-num">FIGURE 1</span><h3>Datasets &amp; individual-disjoint protocols</h3><p>Representative 128×128 cutouts across five log<sub>10</sub>-spaced mass classes and four datasets, body-mass distributions, and the ID / LOEO / LMO / zero-shot OOD protocols alongside the temporal-split diagnostic.</p></div>
+      </article>
+      <article class="fig-card wide reveal">
+        <button class="fig-thumb" type="button" data-fig="1" aria-label="Open Figure 2 full size">
+          <img src="assets/figures/Fig2_Architecture_Pipeline.png" alt="Figure 2: architectural comparison, backbone families, regression, HL-Gauss and 5-class heads, and loss weighting." loading="lazy" width="2800" height="1277">
+          <span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
+        <div class="fig-body"><span class="fig-num">FIGURE 2</span><h3>Architectures &amp; training objectives</h3><p>Real and <em>replicAnt</em> input pools, four backbone families trained under one protocol, and interchangeable heads: log<sub>10</sub>-Huber regression, distributional HL-Gauss, and a 5-class cross-entropy head for comparison with humans.</p></div>
+      </article>
+      <article class="fig-card reveal">
+        <button class="fig-thumb" type="button" data-fig="2" aria-label="Open Figure 3 full size">
+          <img src="assets/figures/Fig3_Results_Scale.png" alt="Figure 3: parity plots for ID, LOEO and Test-B, Test-B confusion matrix, scale-response curves and backbone ladder." loading="lazy" width="2870" height="2012">
+          <span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
+        <div class="fig-body"><span class="fig-num">FIGURE 3</span><h3>Performance, OOD transfer &amp; scale response</h3><p>Ant-median parity plots for ID, LOEO and <em>Test-B</em>, an 88.9%-accurate OOD confusion matrix, zoom-probe <i>β</i> curves, and the backbone × pretraining ladder.</p></div>
+      </article>
+      <article class="fig-card reveal">
+        <button class="fig-thumb" type="button" data-fig="3" aria-label="Open Figure 4 full size">
+          <img src="assets/figures/Fig4_Diagnostics_Ablations.png" alt="Figure 4: temporal-split and LMO diagnostics, synthetic data ablations, error versus aggregated frames and colony mass distribution recovery." loading="lazy" width="2800" height="2100">
+          <span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
+        <div class="fig-body"><span class="fig-num">FIGURE 4</span><h3>Diagnostics, synthetic data &amp; colony recovery</h3><p>The 2.25× temporal-split gap, LMO interpolation, <em>replicAnt</em> ablations, multi-frame convergence, and wild <em>Test-B</em> mass-frequency recovery (<i>W</i><sub>1</sub>&nbsp;=&nbsp;0.032&nbsp;dex).</p></div>
+      </article>
+      <article class="fig-card reveal">
+        <button class="fig-thumb" type="button" data-fig="4" aria-label="Open Figure 5 full size">
+          <img src="assets/figures/Fig5_Human_vs_WOLO.png" alt="Figure 5: 5-class accuracy and MAPE for human annotators versus WOLO models, with example correct and failed single-frame predictions." loading="lazy" width="2870" height="2257">
+          <span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </button>
+        <div class="fig-body"><span class="fig-num">FIGURE 5</span><h3>Human annotators vs. WOLO</h3><p>5-class accuracy and MAPE for humans (<i>n</i>&nbsp;=&nbsp;14) and WOLO, scored on single frames and on track medians, plus examples of correct and failed single-frame predictions.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESOURCES ============================== -->
+<section class="section" id="resources">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Release resources</div>
+      <h2>Data, models &amp; code</h2>
+      <p class="lede">All cropped-frame datasets, 3D photogrammetric models, trained checkpoints and supplementary tables are archived on Zenodo under CC-BY&nbsp;4.0. The code, the individual-disjoint split definitions and the reproduction scripts are on GitHub under the MIT License.</p>
+    </div>
+
+    <div class="res-grid">
+      <a class="res-card reveal" href="https://zenodo.org/records/11167521" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8v-13M4 12c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8"/></svg></span>
+        <h3>Datasets</h3>
+        <p>Cropped-frame image datasets: <em>MultiCamAnts</em>, <em>Test-A</em>, <em>Test-B</em> and the <em>replicAnt</em> synthetic pools.</p>
+        <span class="doi">zenodo.org/records/11167521 ↗</span>
+      </a>
+      <a class="res-card reveal" href="https://zenodo.org/records/11167946" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
+        <h3>3D photogrammetric models</h3>
+        <p>Textured <em>scAnt</em> digital twins of scanned <em>Atta vollenweideri</em> specimens, used to render the synthetic data.</p>
+        <span class="doi">zenodo.org/records/11167946 ↗</span>
+      </a>
+      <a class="res-card reveal" href="https://zenodo.org/records/14746456" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9 9h6v6H9zM9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>
+        <h3>Trained checkpoints</h3>
+        <p>Model weights for the benchmarked backbones and 5-fold splits, ready for inference or fine-tuning.</p>
+        <span class="doi">zenodo.org/records/14746456 ↗</span>
+      </a>
+      <a class="res-card reveal" href="https://zenodo.org/records/14747391" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg></span>
+        <h3>Supplementary tables</h3>
+        <p>Full per-run, per-fold and per-protocol metric tables that back every number in the paper.</p>
+        <span class="doi">zenodo.org/records/14747391 ↗</span>
+      </a>
+    </div>
+
+    <div class="res-row">
+      <a class="res-card compact reveal" href="https://github.com/FabianPlum/WOLO" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
+        <div><h3>GitHub repository</h3><p class="muted" style="font-size:13.5px">Training, evaluation &amp; split definitions</p><div class="license-badges"><span class="lbadge">MIT</span></div></div>
+      </a>
+      <a class="res-card compact reveal" href="assets/WOLO_manuscript.pdf" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+        <div><h3>Manuscript</h3><p class="muted" style="font-size:13.5px">Main paper (PDF)</p><div class="license-badges"><span class="lbadge">PDF</span></div></div>
+      </a>
+      <a class="res-card compact reveal" href="assets/WOLO_Supplementary_Information.pdf" target="_blank" rel="noopener">
+        <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span>
+        <div><h3>Supplementary Information</h3><p class="muted" style="font-size:13.5px">Hardware, protocols &amp; extended tables</p><div class="license-badges"><span class="lbadge">PDF</span></div></div>
+      </a>
+    </div>
+
+    <div class="quickstart reveal" id="quickstart">
+      <div class="qs-intro">
+        <div class="kicker">Quickstart</div>
+        <h3>Run WOLO in minutes</h3>
+        <p>The pipeline runs on PyTorch with <span class="mono">timm</span> backbones. Each backbone loads its exact pretrained normalisation statistics automatically.</p>
+        <ul>
+          <li><strong>Install</strong>: clone the repo and set up the environment.</li>
+          <li><strong>Inference</strong>: predict mass in mg from a 128×128 cutout with a released checkpoint.</li>
+          <li><strong>Reproduction</strong>: retrain the 5-fold models and rebuild the paper tables.</li>
+        </ul>
+      </div>
+      <div class="code-card">
+        <div class="code-tabs" role="tablist" aria-label="Quickstart">
+          <button type="button" role="tab" id="qt-install" aria-controls="qp-install" aria-selected="true">Install</button>
+          <button type="button" role="tab" id="qt-infer" aria-controls="qp-infer" aria-selected="false" tabindex="-1">Inference</button>
+          <button type="button" role="tab" id="qt-repro" aria-controls="qp-repro" aria-selected="false" tabindex="-1">Reproduction</button>
+          <span class="lang" id="qsLang">bash</span>
+        </div>
+        <div class="code-panel" id="qp-install" role="tabpanel" aria-labelledby="qt-install" data-lang="bash">
+          <button class="copy-btn" type="button" data-copy="qp-install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button>
+<pre><code><span class="c"># 1 · Clone the repository</span>
+git clone https://github.com/FabianPlum/WOLO.git
+<span class="k">cd</span> WOLO
+
+<span class="c"># 2 · Create an environment (Python 3.11)</span>
+conda create -n wolo python=3.11 -y
+conda activate wolo
+
+<span class="c"># 3 · Install PyTorch (choose the CUDA build for your GPU) + dependencies</span>
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+pip install timm numpy pandas scipy opencv-python matplotlib
+
+<span class="c"># 4 · Download datasets / checkpoints from Zenodo</span>
+<span class="c">#     11167521 (datasets) · 14746456 (trained checkpoints)</span></code></pre>
+        </div>
+        <div class="code-panel" id="qp-infer" role="tabpanel" aria-labelledby="qt-infer" data-lang="python" hidden>
+          <button class="copy-btn" type="button" data-copy="qp-infer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button>
+<pre><code><span class="k">import</span> cv2, torch
+<span class="k">from</span> wolo_v2.models <span class="k">import</span> build_model, WoloLoss
+
+<span class="c"># ConvNeXt-D3 (photo_gray): best zero-shot transfer to foraging trails</span>
+model, mean, std = <span class="f">build_model</span>(<span class="s">"convnext_tiny_dinov3"</span>, <span class="s">"log_huber"</span>, img_size=<span class="s">128</span>)
+ckpt = torch.<span class="f">load</span>(<span class="s">"path/to/checkpoint/best.pt"</span>, map_location=<span class="s">"cpu"</span>)
+model.<span class="f">load_state_dict</span>(ckpt[<span class="s">"model"</span>]); model.<span class="f">eval</span>()
+decoder = <span class="f">WoloLoss</span>(<span class="s">"log_huber"</span>)  <span class="c"># maps log10-mass output → mg</span>
+
+<span class="c"># One reference-free 128×128 px RGB cutout of a single worker</span>
+img = cv2.<span class="f">cvtColor</span>(cv2.<span class="f">imread</span>(<span class="s">"ant_cutout.png"</span>), cv2.COLOR_BGR2RGB)
+x = torch.<span class="f">from_numpy</span>(img).<span class="f">permute</span>(<span class="s">2</span>, <span class="s">0</span>, <span class="s">1</span>).<span class="f">float</span>()[<span class="k">None</span>] / <span class="s">255.0</span>
+x = (x - torch.<span class="f">tensor</span>(mean).<span class="f">view</span>(<span class="s">1</span>, <span class="s">3</span>, <span class="s">1</span>, <span class="s">1</span>)) / torch.<span class="f">tensor</span>(std).<span class="f">view</span>(<span class="s">1</span>, <span class="s">3</span>, <span class="s">1</span>, <span class="s">1</span>)
+
+<span class="k">with</span> torch.<span class="f">no_grad</span>():
+    mass_mg = decoder.<span class="f">predict_mass_mg</span>(<span class="f">model</span>(x)).<span class="f">item</span>()
+<span class="f">print</span>(<span class="s">f"Predicted body mass: {mass_mg:.1f} mg"</span>)</code></pre>
+        </div>
+        <div class="code-panel" id="qp-repro" role="tabpanel" aria-labelledby="qt-repro" data-lang="bash" hidden>
+          <button class="copy-btn" type="button" data-copy="qp-repro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button>
+<pre><code><span class="c"># Train ConvNeXt-D3 (photo_gray) on all five individual-disjoint ID folds</span>
+<span class="k">for</span> k <span class="k">in</span> 0 1 2 3 4; <span class="k">do</span>
+  python -m wolo_v2.train \
+    --run_name id_fold_${k}_convnextD3_photo_gray \
+    --backbone convnext_tiny_dinov3 --loss log_huber \
+    --split_type id --fold fold_${k} --aug photo_gray \
+    --img_size 128 --epochs 20 --batch_size 256 --lr 1e-4 \
+    --eval_scale_response --save_preds
+<span class="k">done</span>
+
+<span class="c"># Leave-one-environment-out (e.g. held-out "dry leaves" substrate)</span>
+python -m wolo_v2.train --run_name loeo_dry-leaves_convnextD3 \
+  --backbone convnext_tiny_dinov3 --split_type loeo --fold loeo_dry-leaves
+
+<span class="c"># Pool out-of-fold predictions → bootstrap CIs, paired tests, paper tables</span>
+python -m wolo_v2.build_paper_tables
+python -m wolo_v2.eval_vs_humans</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CITE ============================== -->
+<section class="section alt" id="cite">
+  <div class="container">
+    <div class="cite-wrap">
+      <div class="reveal">
+        <div class="kicker">Citation</div>
+        <h2>Cite WOLO</h2>
+        <p>If you use the WOLO datasets, models or code, please cite:</p>
+        <div class="cite-ref">Plum, F., Plum, L., Bischoff, C. &amp; Labonte, D. <em>WOLO: Wilson Only Looks Once. Estimating ant body mass from reference-free images using deep neural networks.</em></div>
+        <p class="muted" style="font-size:14px; margin-top:14px">Please also cite the companion tools <a href="https://doi.org/10.7717/peerj.11155" target="_blank" rel="noopener">scAnt</a> and <a href="https://doi.org/10.1038/s41467-023-42898-9" target="_blank" rel="noopener">replicAnt</a> if you use the 3D models or synthetic data.</p>
+      </div>
+      <div class="code-card reveal">
+        <div class="code-tabs"><button type="button" aria-selected="true" tabindex="-1">BibTeX</button><span class="lang">bib</span></div>
+        <div class="code-panel" id="bibtex">
+          <button class="copy-btn" type="button" data-copy="bibtex" id="copyBib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy BibTeX</span></button>
+<pre><code><span class="k">@article</span>{Plum2024WOLO,
+  author    = {<span class="s">Plum, Fabian and Plum, Lena and Bischoff, Corvin and Labonte, David</span>},
+  title     = {<span class="s">{WOLO}: Wilson Only Looks Once {\textendash} Estimating ant body mass
+               from reference-free images using deep neural networks</span>},
+  journal   = {<span class="s">bioRxiv</span>},
+  year      = {<span class="s">2024</span>},
+  doi       = {<span class="s">10.1101/2024.05.15.594277</span>},
+  url       = {<span class="s">https://www.biorxiv.org/content/10.1101/2024.05.15.594277</span>}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">W</span><span class="brand-name">WOLO</span></a>
+        <p style="margin-top:14px">Reference-free deep vision models offer a non-intrusive, real-time way to measure colony-scale size–frequency distributions in polymorphic insect societies.</p>
+      </div>
+      <div>
+        <h4>Acknowledgements</h4>
+        <p>Funded by the Imperial College President’s PhD Scholarship (to Fabian Plum) and part of a project that has received funding from the European Research Council (ERC) under the European Union’s Horizon 2020 research and innovation programme (Grant agreement No. 851705, to David Labonte).</p>
+        <p class="muted">We thank Theo Humbeeck for help collecting and annotating <em>Test-A</em>, and everyone who took part in the human benchmark survey.</p>
+      </div>
+      <div>
+        <h4>License &amp; links</h4>
+        <ul>
+          <li>Code: <a href="https://github.com/FabianPlum/WOLO/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
+          <li>Data &amp; models: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a></li>
+          <li><a href="story.html">Animated paper story</a></li>
+          <li><a href="https://github.com/FabianPlum/WOLO" target="_blank" rel="noopener">GitHub repository</a></li>
+          <li><a href="#resources">Zenodo archives</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© Fabian Plum, Lena Plum, Corvin Bischoff, David Labonte</span>
+      <span>Imperial College London · BASt</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
+  <div class="lb-stage">
+    <div class="lb-cap">
+      <div>
+        <span class="lb-count" id="lbCount"></span>
+        <h3 id="lbTitle"></h3>
+        <p id="lbDesc"></p>
+      </div>
+      <div class="lb-tools">
+        <a class="lb-btn" id="lbOpen" href="#" target="_blank" rel="noopener" aria-label="Open original image in new tab" title="Open original"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+        <button class="lb-btn" id="lbClose" type="button" aria-label="Close viewer (Esc)" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="lb-imgwrap" id="lbWrap">
+      <img id="lbImg" src="" alt="">
+    </div>
+    <button class="lb-btn lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous figure (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="lb-btn lb-nav lb-next" id="lbNext" type="button" aria-label="Next figure (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
