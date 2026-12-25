@@ -21,49 +21,49 @@
   // id_tb / loeo_tb = zero-shot Test-B (n=153) from ID- or LOEO-trained folds;
   // single = strict single-frame 5-class accuracy & MAPE (ID-trained folds).
   var MODELS = [
-    {"name":"ConvNeXt-IN22k","desc":"ConvNeXt-Tiny · ImageNet-22k","family":"Supervised modern","params":"27.8M",
+    {"name":"ConvNeXt-IN22k","desc":"ConvNeXt-Tiny · ImageNet-22k · standard aug.","data":"real","family":"Supervised modern","params":"27.8M",
      "id":{"mae":0.0709,"ci":[0.0578,0.0859],"mape":18.73,"r2":0.9635,"icc":0.9114,"acc5":88.0},
      "id_tb":{"mean":0.1082,"sd":0.0433,"ens":0.0894,"ens_mape":18.44,"ens_r2":0.8111,"ens_acc5":83.7,"biomass":-14.34,"w1":0.0621},
      "single":{"id":76.65,"tb":67.84,"ta":49.9,"mix":64.8,"mape_mix":41.66},
      "loeo":{"mae":0.069,"ci":[0.0549,0.0859],"mape":18.83,"r2":0.9607,"icc":0.8406},
      "loeo_tb":{"mean":0.1296,"sd":0.0797,"ens":0.115,"ens_mape":23.04,"ens_r2":0.7664,"ens_acc5":77.1,"biomass":-21.71,"w1":0.0966}},
-    {"name":"ConvNeXt-D3 (photo_gray)","desc":"ConvNeXt-Tiny · DINOv3 · photo_gray","family":"Self-supervised","params":"27.8M","hero":true,
+    {"name":"ConvNeXt-D3 (photo_gray)","desc":"ConvNeXt-Tiny · DINOv3 · photo_gray (recommended)","data":"real","family":"Self-supervised","params":"27.8M","hero":true,
      "id":{"mae":0.0843,"ci":[0.0681,0.104],"mape":21.7,"r2":0.944,"icc":0.8741,"acc5":83.0},
      "id_tb":{"mean":0.0699,"sd":0.0078,"ens":0.0597,"ens_mape":13.91,"ens_r2":0.8696,"ens_acc5":88.9,"biomass":-3.94,"w1":0.0321},
      "single":{"id":73.4,"tb":76.48,"ta":46.21,"mix":65.36,"mape_mix":43.21},
      "loeo":{"mae":0.0928,"ci":[0.075,0.1135],"mape":24.66,"r2":0.9357,"icc":0.8112},
      "loeo_tb":{"mean":0.0802,"sd":0.0133,"ens":0.0689,"ens_mape":15.52,"ens_r2":0.8527,"ens_acc5":88.2,"biomass":-7.9,"w1":0.0377}},
-    {"name":"ConvNeXt-D3","desc":"ConvNeXt-Tiny · DINOv3 · standard aug.","family":"Self-supervised","params":"27.8M",
+    {"name":"ConvNeXt-D3","desc":"ConvNeXt-Tiny · DINOv3 · standard aug.","data":"real","family":"Self-supervised","params":"27.8M",
      "id":{"mae":0.081,"ci":[0.0657,0.0985],"mape":20.39,"r2":0.9509,"icc":0.8799,"acc5":88.0},
      "id_tb":{"mean":0.1179,"sd":0.0676,"ens":0.0809,"ens_mape":17.51,"ens_r2":0.8139,"ens_acc5":85.0,"biomass":-11.58,"w1":0.0523},
      "single":{"id":74.62,"tb":67.74,"ta":50.55,"mix":64.3,"mape_mix":43.91},
      "loeo":{"mae":0.0898,"ci":[0.0758,0.1056],"mape":21.54,"r2":0.9509,"icc":0.808},
      "loeo_tb":{"mean":0.1032,"sd":0.0275,"ens":0.0755,"ens_mape":16.46,"ens_r2":0.8345,"ens_acc5":85.0,"biomass":-11.43,"w1":0.0516}},
-    {"name":"ConvNeXt-D3 (+synth)","desc":"ConvNeXt-Tiny · DINOv3 · +replicAnt","family":"Self-supervised","params":"27.8M",
+    {"name":"ConvNeXt-D3 (+synth)","desc":"ConvNeXt-Tiny · DINOv3 · standard aug. + 35% replicAnt","data":"synth","family":"Self-supervised","params":"27.8M",
      "id":{"mae":0.0734,"ci":[0.0596,0.0896],"mape":19.24,"r2":0.9592,"icc":0.8741,"acc5":85.0},
      "id_tb":{"mean":0.099,"sd":0.0228,"ens":0.0723,"ens_mape":16.21,"ens_r2":0.8506,"ens_acc5":86.9,"biomass":-7.41,"w1":0.0353},
      "single":{"id":71.86,"tb":68.48,"ta":48.47,"mix":62.94,"mape_mix":42.7},
      "loeo":{"mae":0.09,"ci":[0.073,0.1093],"mape":22.78,"r2":0.9411,"icc":0.7894},
      "loeo_tb":{"mean":0.0853,"sd":0.0298,"ens":0.065,"ens_mape":14.43,"ens_r2":0.857,"ens_acc5":88.2,"biomass":-6.85,"w1":0.037}},
-    {"name":"ViT-S-IN21k","desc":"ViT-Small/16 · ImageNet-21k","family":"Supervised modern","params":"21.7M",
+    {"name":"ViT-S-IN21k","desc":"ViT-Small/16 · ImageNet-21k · standard aug.","data":"real","family":"Supervised modern","params":"21.7M",
      "id":{"mae":0.0729,"ci":[0.0572,0.0915],"mape":20.26,"r2":0.9543,"icc":0.8991,"acc5":87.0},
      "id_tb":{"mean":0.1017,"sd":0.0332,"ens":0.0774,"ens_mape":17.05,"ens_r2":0.8263,"ens_acc5":85.0,"biomass":-8.39,"w1":0.036},
      "single":{"id":76.2,"tb":67.93,"ta":52.31,"mix":65.48,"mape_mix":41.48},
      "loeo":{"mae":0.0777,"ci":[0.0625,0.0955],"mape":20.4,"r2":0.9532,"icc":0.8426},
      "loeo_tb":{"mean":0.1048,"sd":0.0669,"ens":0.0837,"ens_mape":17.56,"ens_r2":0.8162,"ens_acc5":86.3,"biomass":-14.28,"w1":0.0588}},
-    {"name":"ViT-S-D3","desc":"ViT-Small/16 · DINOv3","family":"Self-supervised","params":"21.7M",
+    {"name":"ViT-S-D3","desc":"ViT-Small/16 · DINOv3 · standard aug.","data":"real","family":"Self-supervised","params":"21.7M",
      "id":{"mae":0.0805,"ci":[0.0649,0.0991],"mape":22.73,"r2":0.9502,"icc":0.8732,"acc5":82.0},
      "id_tb":{"mean":0.1266,"sd":0.0447,"ens":0.1148,"ens_mape":22.84,"ens_r2":0.6743,"ens_acc5":73.2,"biomass":-11.42,"w1":0.0621},
      "single":{"id":71.83,"tb":63.19,"ta":50.25,"mix":61.76,"mape_mix":45.58},
      "loeo":{"mae":0.0794,"ci":[0.065,0.0964],"mape":20.52,"r2":0.9547,"icc":0.8146},
      "loeo_tb":{"mean":0.0973,"sd":0.0238,"ens":0.0807,"ens_mape":18.65,"ens_r2":0.8217,"ens_acc5":83.7,"biomass":-5.05,"w1":0.0345}},
-    {"name":"EfficientNet-B0","desc":"EfficientNet-B0 · ImageNet-1k","family":"Classic IN-1k","params":"4.0M",
+    {"name":"EfficientNet-B0","desc":"EfficientNet-B0 · ImageNet-1k · standard aug.","data":"real","family":"Classic IN-1k","params":"4.0M",
      "id":{"mae":0.0977,"ci":[0.0765,0.1215],"mape":28.57,"r2":0.9196,"icc":0.8486,"acc5":80.0},
      "id_tb":{"mean":0.1389,"sd":0.0246,"ens":0.1273,"ens_mape":26.19,"ens_r2":0.6836,"ens_acc5":68.0,"biomass":-22.45,"w1":0.0965},
      "single":{"id":66.36,"tb":57.66,"ta":51.4,"mix":58.47,"mape_mix":49.0},
      "loeo":{"mae":0.0923,"ci":[0.0743,0.1129],"mape":26.17,"r2":0.9344,"icc":0.7737},
      "loeo_tb":{"mean":0.1276,"sd":0.0157,"ens":0.1205,"ens_mape":24.71,"ens_r2":0.707,"ens_acc5":69.9,"biomass":-21.51,"w1":0.0934}},
-    {"name":"Scratch-CNN","desc":"Custom VGG-style CNN · from scratch","family":"Scratch","params":"17.1M",
+    {"name":"Scratch-CNN","desc":"Custom VGG-style CNN · from scratch","data":"real","family":"Scratch","params":"17.1M",
      "id":{"mae":0.0921,"ci":[0.0706,0.117],"mape":26.27,"r2":0.9207,"icc":0.8588,"acc5":81.0},
      "id_tb":{"mean":0.18,"sd":0.0387,"ens":0.1649,"ens_mape":38.73,"ens_r2":0.5798,"ens_acc5":60.1,"biomass":-18.59,"w1":0.1156},
      "single":{"id":67.73,"tb":50.79,"ta":46.26,"mix":54.93,"mape_mix":56.86},
@@ -73,10 +73,10 @@
 
   // Fold-0 reference controls (stageC1; ID fold_0, LOEO dry-leaves, Test-B from ID fold_0).
   var CONTROLS = [
-    {"name":"ResNet-18","desc":"ResNet-18 · ImageNet-1k","family":"Classic IN-1k","params":"11.2M","ctrl":true,
+    {"name":"ResNet-18","desc":"ResNet-18 · ImageNet-1k","data":"real","family":"Classic IN-1k","params":"11.2M","ctrl":true,
      "id":{"mae":0.0874,"ci":[0.0523,0.1311],"mape":21.99,"r2":0.9443},"loeo":{"mae":0.0777,"mape":20.87,"r2":0.9636},
      "tb":{"mae":0.1379,"mape":29.06,"r2":0.6289}},
-    {"name":"Scratch-CNN (GAP)","desc":"Scratch-CNN · GlobalAveragePooling","family":"Scratch","params":"0.30M","ctrl":true,
+    {"name":"Scratch-CNN (GAP)","desc":"Scratch-CNN · GlobalAveragePooling","data":"real","family":"Scratch","params":"0.30M","ctrl":true,
      "id":{"mae":0.2034,"ci":[0.1488,0.2622],"mape":39.38,"r2":0.7909},"loeo":{"mae":0.2986,"mape":90.26,"r2":0.5448},
      "tb":{"mae":0.2572,"mape":45.54,"r2":0.2417}}
   ];
@@ -300,7 +300,7 @@
 
   var VIEWS = {
     all: {
-      note: 'Headline overview across protocols. Unseen ID and LOEO: pooled out-of-fold over n = 100 workers, with 95% ant-cluster bootstrap CI whiskers. <em>Test-B</em>: 5-fold ensemble from ID-trained folds (n = 153).',
+      note: 'Headline overview across unseen ants (ID), unseen backgrounds (LOEO), and crowded wild trails (<em>Test-B</em>). Note the badges: our top wild-trail model (<strong>ConvNeXt-D3 photo_gray</strong>, 0.060 dex ≈ ±15%) uses <strong>Real only</strong>; <strong>ConvNeXt-D3 (+synth)</strong> mixes 35% <em>replicAnt</em> renders under standard augmentation.',
       ctrl: true, defaultSort: 'id', defaultDir: 1,
       cols: [
         C('params', 'Params', '', function (r) { return parseFloat(r.params); }, function (v, r) { return r.params; }, null),
@@ -344,7 +344,7 @@
         C('bio', 'Colony', 'biomass error', function (r) { var t = tbOf(r, state.loeo); return t ? t.biomass : null; }, signedPct, 'abs'),
         C('w1', 'Colony', 'W₁ [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.w1 : null; }, dex, 'min')
       ],
-      foot: 'Adding photometric jitter and 15% random greyscale (<span class="mono">photo_gray</span>) cuts ConvNeXt-D3 cross-fold SD 8.7×, from 0.118 ± 0.068 to 0.070 ± 0.008 dex. Its ensemble recovers the wild colony’s mass-frequency distribution (W<sub>1</sub> = 0.032 dex, KS = 0.085, p = 0.64) with −3.9% total biomass error. For Fold-0 controls, per-fold mean, MAPE and R² are single-model values.'
+      foot: 'With full real multi-substrate training (ID folds), real-only ConvNeXt-D3 (<span class="mono">photo_gray</span>) leads at 0.060 dex (≈ ±15% fold error; 13.9% MAPE, 6.7% median error, −3.9% colony biomass, W<sub>1</sub> = 0.032 dex, KS p = 0.64). Toggle <strong>Show LOEO-trained ensembles</strong> above to see where synthetic data shine: when a training substrate is missing, <strong>ConvNeXt-D3 (+synth)</strong> beats every other LOEO model on wild trails (0.065 dex, 14.4% MAPE, −6.9% biomass, p = 0.033).'
     },
     human: {
       note: 'Every value here is from a <strong>strict single frame</strong>, because human participants saw only one image per trial. The survey mix weights unseen ID, <em>Test-B</em> and <em>Test-A</em> equally, matching the 30-image survey.',
@@ -418,7 +418,7 @@
 
     tbody.innerHTML = rows.map(function (r) {
       var cls = r.ctrl ? 'is-ctrl' : r.human ? 'is-human' : '';
-      var tag = r.ctrl ? ' <span class="f0">f0</span>' : '';
+      var tag = (r.ctrl ? ' <span class="f0">f0</span>' : '') + (r.data === 'synth' ? ' <span class="data-tag synth">Real+synth</span>' : r.data === 'real' ? ' <span class="data-tag real">Real only</span>' : '');
       var out = '<tr class="' + cls + '"><td><span class="m-name"><span class="sw" style="background:' + famColor(r) + '"></span>' + esc(r.name) + tag + '</span>' +
         '<span class="m-desc-cell">' + esc(r.desc) + '</span></td>';
       v.cols.forEach(function (c) {

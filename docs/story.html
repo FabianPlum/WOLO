@@ -179,12 +179,12 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 
 <section class="w-scene" aria-label="Backbones and loss">
 <div class="s-head"><div><div class="s-kick">03 · Backbones &amp; log₁₀-Huber</div><h2>Eight backbones, one scale-symmetric objective</h2></div>
-<p class="s-lede">Mass is regressed in log₁₀ space with a Huber loss (<b>δ = 0.08 dex ≈ 20 %</b>), so a 20 % miss costs the same for a 1 mg minim as for a 50 mg major. Across 136 trained models, large-scale pretraining is what keeps error low when substrate or colony changes.</p></div>
+<p class="s-lede">Mass is regressed in log₁₀ space with a Huber loss (<b>δ = 0.08 dex ≈ ±20 %</b>; <b>0.06 dex ≈ ±15 %</b>), so a 15 % miss costs the same for a 1 mg minim as a 50 mg major. Best wild-trail weights (<b>ConvNeXt-D3 photo_gray</b>) use <b>real footage only</b>; <b>+replicAnt</b> synthetic data shine when substrates or sizes are missing.</p></div>
 <div class="s-body g3">
 <figure class="pn"><figcaption>Data flow <span>4 backbone families</span></figcaption><svg id="w-s3d" viewBox="0 0 224 250" role="img" aria-label="Architecture data flow"></svg></figure>
 <figure class="pn"><figcaption>Loss vs. prediction ratio</figcaption><div class="seg" id="w-s3m"><button>1 mg minim</button><button>50 mg major</button></div><svg id="w-s3l" viewBox="0 0 224 204" role="img" aria-label="Loss curves"></svg></figure>
 <figure class="pn"><figcaption>Unseen-ant log₁₀MAE <span>dex</span></figcaption><div class="seg" id="w-s3t"><button>Unseen ID</button><button>LOEO</button><button>Test-B</button></div><svg id="w-s3b" viewBox="0 0 224 204" role="img" aria-label="Backbone benchmark bars"></svg></figure>
-<div class="chips span3"><span class="chip">Linear MSE: <b>0.082</b> vs <b>0.063</b> dex ID · Test-B <b>0.100</b> vs <b>0.071</b></span><span class="chip">Direct MAPE loss: Test-B <b>0.147</b> dex</span><span class="chip">64-bin HL-Gauss: <b>0.106</b> dex ID</span><span class="chip">LMO held-out sizes: <b>0.055</b> dex</span></div>
+<div class="chips span3"><span class="chip">Best wild-trail: <b>Real-only</b> photo_gray (<b>0.060 dex ≈ ±15 %</b>)</span><span class="chip">+replicAnt (missing substrate): LOEO→Test-B <b>0.065</b> dex (p=0.033)</span><span class="chip">+replicAnt (missing sizes): LMO→Test-B <b>0.073</b> vs <b>0.099</b> dex</span><span class="chip">Linear MSE: <b>0.082</b> vs <b>0.063</b> dex ID</span></div>
 </div></section>
 
 <section class="w-scene" aria-label="Zoom probe">
@@ -203,11 +203,11 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 
 <section class="w-scene" aria-label="Track convergence and colony biomass">
 <div class="s-head"><div><div class="s-kick">05 · Tracks &amp; colony biomass</div><h2>Under a second of video, a whole colony's biomass</h2></div>
-<p class="s-lede">Taking the median prediction along a track removes single-frame noise: <b>20 frames (0.67 s at 30 fps)</b> capture <b>94 %</b> of the full-track gain. On 153 wild foragers from an unseen colony, the 5-fold ensemble recovers the mass–frequency distribution.</p></div>
+<p class="s-lede">Taking the median prediction along a track cancels blur and leaf occlusion: <b>20 frames (0.67 s at 30 fps)</b> capture <b>94 %</b> of full-track accuracy. On 153 wild foragers, the <b>real-only</b> 5-fold ensemble recovers colony biomass to <b>−3.9 %</b> (typical ant error <b>6.7 %</b> median).</p></div>
 <div class="s-body g2">
 <figure class="pn"><figcaption>Error vs. frames per track <span>ConvNeXt-D3 photo_gray · Test-B · 5-fold mean ± SD</span></figcaption><svg id="w-s5k" viewBox="0 0 340 232" role="img" aria-label="Track convergence"></svg></figure>
 <figure class="pn"><figcaption>Colony mass–frequency <span>Test-B · n = 153 · 0.1-dex bins</span></figcaption><svg id="w-s5h" viewBox="0 0 340 232" role="img" aria-label="Colony histogram"></svg></figure>
-<div class="chips span2"><span class="chip">Ensemble: <b>0.060</b> dex · <b>13.9 %</b> MAPE · R² <b>0.870</b></span><span class="chip"><b>88.9 %</b> ant-level 5-class accuracy</span><span class="chip">D850 vs OAK-D, ≈980k synced triples: r = <b>0.947</b></span><span class="chip">224² input: ID <b>0.053</b> dex (fold 0)</span></div>
+<div class="chips span2"><span class="chip">Ensemble: <b>0.060 dex (≈ ±15 %)</b> · <b>6.7 %</b> median · <b>13.9 %</b> MAPE</span><span class="chip">Colony biomass: <b>−3.9 %</b> · <b>88.9 %</b> 5-class ACC</span><span class="chip">D850 vs OAK-D (standard, ≈980k triples): r = <b>0.947</b></span><span class="chip">224² input (lab rig): ID <b>0.053</b> dex (11.7 % MAPE)</span></div>
 </div></section>
 
 <section class="w-scene" aria-label="WOLO versus humans">
@@ -221,7 +221,7 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 <div class="qb" id="w-qb"><button><b>C1</b>&lt;2.15</button><button><b>C2</b>2.15–4.7</button><button><b>C3</b>4.7–10.3</button><button><b>C4</b>10.3–24.4</button><button><b>C5</b>&gt;24.4</button></div>
 <div class="qres" id="w-qres">Pick a class (mg) and see WOLO's 6.5 ms answer and the balance truth.</div>
 <button class="qnext" id="w-qnx">Next ant →</button></figure>
-<div class="chips span3"><span class="chip">All humans: <b>39.8 %</b> · <b>114.8 %</b> MAPE</span><span class="chip">Track-median (standard): <b>79.1 %</b> survey mix</span><span class="chip">Track-median Test-B (photo_gray): <b>88.9 %</b>, <b>13.9 %</b> MAPE</span><span class="chip">Dedicated 5-class head: <b>60.8 %</b></span></div>
+<div class="chips span3"><span class="chip"><b>Recommended workflow:</b> ConvNeXt-D3 (photo_gray, real-only) + OmniTrax ≥20-frame median</span><span class="chip">All humans: <b>39.8 %</b> · <b>114.8 %</b> MAPE</span><span class="chip">Track-median Test-B: <b>88.9 %</b> ACC, <b>13.9 %</b> MAPE</span><span class="chip">5-class head: <b>60.8 %</b> (continuous beats binning)</span></div>
 </div></section>
 
 </main>
@@ -414,7 +414,7 @@ E('text',{x:(X0+X1)/2,y:Y0+27,'text-anchor':'middle','font-size':9,'class':'m'},
 function path(b){var p='';for(var i=0;i<=40;i++){var v=.6*Math.pow(1.6/.6,i/40);p+=(i?'L':'M')+xs(v).toFixed(1)+' '+ys(M0*Math.pow(v,b)).toFixed(1)}return p}
 [[3,'β=3'],[2,'β=2'],[0,'β=0']].forEach(function(r){E('path',{d:path(r[0]),style:'fill:none;stroke:var(--wmut);stroke-width:1;stroke-dasharray:3 3;opacity:.7'},C);E('text',{x:X1+4,y:ys(M0*Math.pow(1.6,r[0]))+(r[0]===0?-3:3),'font-size':8.5,'class':'m'},C,r[1])});
 var pS=E('path',{d:path(BS),style:'fill:none;stroke:var(--coral);stroke-width:2.6'},C),pG=E('path',{d:path(BG),style:'fill:none;stroke:var(--em);stroke-width:2.6'},C);
-[['standard · β = +2.14','var(--coral)'],['scale_strong · β = +0.08','var(--em)']].forEach(function(l,i){var y=20+i*13;E('line',{x1:38,x2:52,y1:y,y2:y,style:'stroke:'+l[1]+';stroke-width:2.6'},C);E('text',{x:56,y:y+3.5,'font-size':9.5},C,l[0])});
+[['no aug. · β = +2.14','var(--coral)'],['scale_strong · β = +0.08','var(--em)']].forEach(function(l,i){var y=20+i*13;E('line',{x1:38,x2:52,y1:y,y2:y,style:'stroke:'+l[1]+';stroke-width:2.6'},C);E('text',{x:56,y:y+3.5,'font-size':9.5},C,l[0])});
 var nd=E('line',{y1:Y1+30,y2:Y0,style:'stroke:var(--wfg);stroke-opacity:.5;stroke-width:1'},C),dS=E('circle',{r:4.5,style:'fill:var(--coral);stroke:var(--wcard);stroke-width:1.5'},C),dG=E('circle',{r:4.5,style:'fill:var(--em);stroke:var(--wcard);stroke-width:1.5'},C);
 var tS=E('text',{'font-size':10,'font-weight':700,style:'fill:var(--coral);paint-order:stroke;stroke:var(--wcard);stroke-width:3px','class':'tn'},C,''),tG=E('text',{'font-size':10,'font-weight':700,style:'fill:var(--em);paint-order:stroke;stroke:var(--wcard);stroke-width:3px','class':'tn'},C,'');
 /* folds */
@@ -479,7 +479,7 @@ var ORD=ZT.map(function(_,i){return i}),seed=7;for(var i2=ORD.length-1;i2>0;i2--
 return{enter:function(){},frame:function(t){
 if(!tlen){try{tlen=tpath.getTotalLength()}catch(e){tlen=900}tpath.style.strokeDasharray=tlen}
 var kT=clamp((t-.4)/6.4,0,1),k=Math.pow(200,kT),ki=Math.max(1,Math.round(k));
-tk.textContent='k = '+(kT>=1?'all':ki);tt.textContent='t = '+(ki/30).toFixed(2)+' s at 30 fps';var er=errAt(k);te.textContent='median error '+er.toFixed(3)+' dex';
+tk.textContent='k = '+(kT>=1?'all':ki);tt.textContent='t = '+(ki/30).toFixed(2)+' s at 30 fps';var er=errAt(k);te.textContent='mean ant error '+er.toFixed(3)+' dex';
 ticks.forEach(function(r,i){r.setAttribute('opacity',i<Math.min(60,ki*60/200+(ki>0?1:0))?.75:.12)});
 box.setAttribute('x',16+Math.sin(t*7.3)*1.5);box.setAttribute('y',12+Math.cos(t*5.1)*1.2);
 var d='';for(var i=0;i<=60;i++){var kk=Math.pow(200,i/60);if(kk>k)break;d+=(i?'L':'M')+xk(kk).toFixed(1)+' '+yk(errAt(kk)).toFixed(1)}d+='L'+xk(k).toFixed(1)+' '+yk(er).toFixed(1);ln.setAttribute('d',d);

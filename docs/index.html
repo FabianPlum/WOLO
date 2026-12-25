@@ -42,6 +42,7 @@
       <li><a href="#overview" data-spy="overview">Overview</a></li>
       <li><a href="story.html" class="nav-story">Story</a></li>
       <li><a href="#results" data-spy="results">Results</a></li>
+      <li><a href="#workflow" data-spy="workflow">Workflow</a></li>
       <li><a href="#figures" data-spy="figures">Figures</a></li>
       <li><a href="#resources" data-spy="resources">Resources</a></li>
       <li><a href="#cite" data-spy="cite">Cite</a></li>
@@ -129,10 +130,10 @@
   <div class="container">
     <div class="metric-grid">
       <article class="metric reveal" style="--c: var(--teal)">
-        <div class="m-label">Zero-shot OOD trail</div>
+        <div class="m-label">Zero-shot wild trail</div>
         <div class="m-value">0.060<span class="unit">dex</span></div>
-        <div class="m-sub">13.9% MAPE · 88.9% 5-cl ACC</div>
-        <p class="m-desc">Zero-shot OOD foraging trail (<em>Test-B</em>, <i>n</i>&nbsp;=&nbsp;153) with the 5-fold ensemble.</p>
+        <div class="m-sub">≈ ±15% fold · 6.7% median · 13.9% MAPE</div>
+        <p class="m-desc">Best trail model (<em>Test-B</em>, <i>n</i>&nbsp;=&nbsp;153): <strong>Real-only</strong> ConvNeXt-D3 (<span class="mono">photo_gray</span>), 88.9% 5-class ACC.</p>
       </article>
       <article class="metric reveal" style="--c: var(--emerald)">
         <div class="m-label">Colony biomass</div>
@@ -147,10 +148,10 @@
         <p class="m-desc">At <strong>6.5&nbsp;ms</strong>/frame (~1,000× faster than humans, &gt;12,600&nbsp;img/s batched).</p>
       </article>
       <article class="metric reveal" style="--c: var(--navy)">
-        <div class="m-label">OOD stability</div>
-        <div class="m-value">8.7<span class="unit">×</span></div>
-        <div class="m-sub">0.118±0.068 → 0.070±0.008 dex</div>
-        <p class="m-desc">Less cross-fold variance on OOD data with photometric + greyscale invariance (<span class="mono">photo_gray</span>).</p>
+        <div class="m-label">Fast track convergence</div>
+        <div class="m-value">20<span class="unit">frames</span></div>
+        <div class="m-sub">≈ 0.67 s at 30 fps → 94% of full-track gain</div>
+        <p class="m-desc">Taking a brief per-ant track median averages out blur and leaf occlusion; <span class="mono">photo_gray</span> cuts fold SD 8.7×.</p>
       </article>
     </div>
   </div>
@@ -194,7 +195,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/></svg></div>
         <div>
           <h3>Mechanistic allometry zoom probe</h3>
-          <p>Every test cutout is digitally zoomed (<i>s</i>&nbsp;∈&nbsp;0.60–1.60×). The response slope <i>β</i> = d&nbsp;log<sub>10</sub><i>m̂</i>&nbsp;/&nbsp;d&nbsp;log<sub>10</sub><i>s</i> tells a pixel-area ruler (<i>β</i>&nbsp;=&nbsp;2) apart from a scale-free shape reader (<i>β</i>&nbsp;=&nbsp;0). Strong zoom randomisation takes <i>β</i><sub>ID</sub> from <strong>+2.14 → +0.08</strong> while keeping <i>R</i><sup>2</sup> at 0.956–0.970.</p>
+          <p>Every test cutout is digitally zoomed (<i>s</i>&nbsp;∈&nbsp;0.60–1.60×). The response slope <i>β</i> = d&nbsp;log<sub>10</sub><i>m̂</i>&nbsp;/&nbsp;d&nbsp;log<sub>10</sub><i>s</i> tells a pixel-area ruler (<i>β</i>&nbsp;=&nbsp;2) apart from a scale-free shape reader (<i>β</i>&nbsp;=&nbsp;0). Strong zoom randomisation takes <i>β</i><sub>ID</sub> from <strong>+2.14 (no aug.) → +0.08</strong> while keeping <i>R</i><sup>2</sup> at 0.956–0.970.</p>
           <div class="chips"><span class="chip">β = 3 volume</span><span class="chip">β = 2 area</span><span class="chip">β = 0 allometry</span></div>
         </div>
       </article>
@@ -225,7 +226,41 @@
     <div class="section-head reveal">
       <div class="kicker">Interactive benchmark explorer</div>
       <h2>Eight backbones under individual-disjoint evaluation</h2>
-      <p class="lede">Ant-median log<sub>10</sub>MAE in decades (dex; 0.05&nbsp;dex ≈ 12% multiplicative error). Every value comes from the released metrics file. Click a column header to sort, and use the family chips to filter.</p>
+      <p class="lede">Every model is tested strictly on unseen ants. Use the plain-language metric guide below to read the table in biological terms, then sort or filter models to compare lab rigs versus crowded wild trails.</p>
+    </div>
+
+    <!-- Plain-English Metric Guide -->
+    <div class="guide-box reveal" aria-labelledby="metricGuideTitle">
+      <div class="guide-head">
+        <h3 id="metricGuideTitle">How to read the metrics (for ant &amp; foraging researchers)</h3>
+        <p>Worker mass spans more than two orders of magnitude (0.4–59 mg), so we use scale-fair metrics that treat minims and majors equally.</p>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h4>log<sub>10</sub>MAE [dex] &amp; GMFE <span class="dir">lower ↓</span></h4>
+          <p>Average error in base-10 log mass. Convert to typical percentage/fold error via 10<sup>dex</sup>: <strong>0.060 dex ≈ ±15%</strong> (1.15×), 0.08 dex ≈ ±20%, 0.15 dex ≈ ±41%.</p>
+        </div>
+        <div class="guide-item">
+          <h4>MAPE &amp; MedAPE [%] <span class="dir">lower ↓</span></h4>
+          <p>Mean vs. median percentage error. On wild trails, a typical worker is off by just <strong>6.7% (MedAPE)</strong>, while occasional occluded frames lift the mean (MAPE) to <strong>13.9%</strong>.</p>
+        </div>
+        <div class="guide-item">
+          <h4><i>R</i><sup>2</sup><sub>log<sub>10</sub></sub> &amp; 5-class ACC <span class="dir">higher ↑</span></h4>
+          <p><i>R</i><sup>2</sup> = variance explained across the full size spectrum (1.00 = analytical balance; 0.87–0.96 = tight tracking). 5-class ACC = exact match to Wilson’s 5 caste bins.</p>
+        </div>
+        <div class="guide-item">
+          <h4><i>W</i><sub>1</sub>, KS &amp; Biomass err. <span class="dir">colony scale</span></h4>
+          <p>How well the predicted trail size–frequency curve matches ground truth: <i>W</i><sub>1</sub> = curve shift (dex); KS <i>p</i> &gt; 0.05 = statistically indistinguishable; Biomass = total foraging mass error (<strong>−3.9%</strong>).</p>
+        </div>
+        <div class="guide-item">
+          <h4>Scale slope <i>β</i> <span class="dir">zoom probe</span></h4>
+          <p>How predictions respond to digital crop zoom (0.6–1.6×): <strong><i>β</i> = 3</strong> (3D volume ruler), <strong><i>β</i> = 2</strong> (2D pixel-area ruler), <strong><i>β</i> = 0</strong> (pure shape/allometry reader immune to zoom).</p>
+        </div>
+        <div class="guide-item">
+          <h4>ID · LOEO · LMO · Test-B <span class="dir">4 test splits</span></h4>
+          <p><strong>ID</strong>: unseen ants on known lab substrates; <strong>LOEO</strong>: unseen substrate; <strong>LMO</strong>: 4 missing intermediate size bins; <strong>Test-B</strong>: zero-shot transfer to crowded external foraging trails.</p>
+        </div>
+      </div>
     </div>
 
     <div class="bench-controls">
@@ -254,6 +289,39 @@
     </div>
     <p class="bench-foot" id="benchFoot"></p>
 
+    <!-- Synthetic Data Verdict Card -->
+    <div class="synth-verdict reveal" id="synthetic">
+      <div class="synth-verdict-head">
+        <div>
+          <div class="kicker" style="color: var(--amber)">Synthetic data (replicAnt) ablation — the bottom line</div>
+          <h3>Does our best wild-trail model use synthetic data? No — here is where synthetic data actually win.</h3>
+          <p class="sv-lead">Our headline wild-trail model (<strong>ConvNeXt-D3 <span class="mono">photo_gray</span></strong>, 0.060 dex / −3.9% colony biomass) is trained on <strong>real <em>MultiCamAnts</em> footage only</strong>. When you already have full multi-substrate real footage, photometric + greyscale jitter alone is enough. However, in the exact data-scarcity scenarios that bottleneck most field labs, mixing <strong>35% <em>replicAnt</em></strong> 3D renders delivers clear, measurable gains:</p>
+        </div>
+      </div>
+      <div class="sv-grid">
+        <div class="sv-card">
+          <div class="sv-k">1. Missing backgrounds (LOEO → Test-B)</div>
+          <div class="sv-stat">0.076 → 0.065 dex</div>
+          <p>Significantly improves zero-shot wild-trail transfer (16.5% → <strong>14.4% MAPE</strong>, biomass −11.4% → <strong>−6.9%</strong>, <i>p</i> = 0.033) — even beating LOEO <span class="mono">photo_gray</span> (0.069 dex), while pooled in-rig LOEO stays unchanged (0.090 dex).</p>
+        </div>
+        <div class="sv-card">
+          <div class="sv-k">2. Missing size classes (LMO → Test-B)</div>
+          <div class="sv-stat">0.099 → 0.073 dex</div>
+          <p>When 4 intermediate mass bins are absent from real training video, adding <em>replicAnt</em> slashes wild-trail MAPE from 24.5% to <strong>17.6%</strong> and lifts <i>R</i><sup>2</sup> from 0.790 to <strong>0.860</strong>.</p>
+        </div>
+        <div class="sv-card">
+          <div class="sv-k">3. Stability under std. aug (ID → Test-B)</div>
+          <div class="sv-stat">3.0× lower fold SD</div>
+          <p>Cuts cross-fold OOD SD from 0.068 to <strong>0.023 dex</strong>, trims unseen-ID error (0.081 → 0.073 dex, +0.6% biomass), and requires clutter-matched scenes (<span class="mono">synth_standard</span> 0.071 vs. stripped 0.117 dex).</p>
+        </div>
+        <div class="sv-card">
+          <div class="sv-k">4. Zero real training videos (synth-only)</div>
+          <div class="sv-stat"><i>R</i><sup>2</sup> = 0.497 zero-shot</div>
+          <p>Trained purely on 3D <em>scAnt</em> + <em>replicAnt</em> digital twins (zero real ants seen), ConvNeXt-D3 still transfers to live trails (0.194 dex, <i>β</i> = +0.07) — a practical launchpad for new polymorphic species.</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Human parity card -->
     <div class="parity reveal" id="humans">
       <div class="parity-left">
@@ -281,8 +349,100 @@
   </div>
 </section>
 
+<!-- ============================== RECOMMENDED WORKFLOW ============================== -->
+<section class="section alt" id="workflow">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Practical deployment guide</div>
+      <h2>Recommended setup for your foraging workflow</h2>
+      <p class="lede">You do not need to navigate all 136 benchmark runs. Start with the default wild-trail recipe below using our released Zenodo weights, and adapt only if your camera geometry or species differs.</p>
+    </div>
+
+    <div class="wf-hero reveal">
+      <div class="wf-hero-top">
+        <div>
+          <span class="wf-badge">Recommended Default · Wild &amp; Uncalibrated Trails</span>
+          <h3>ConvNeXt-Tiny (DINOv3) + <span class="mono">photo_gray</span></h3>
+          <p>Best out-of-the-box balance of wild-trail accuracy, lighting robustness, and speed for <em>Atta vollenweideri</em> foraging studies. Uses our released weights trained on <strong>real <em>MultiCamAnts</em> imagery only</strong> with a scale-symmetric log<sub>10</sub>-Huber objective.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
+            <a class="pill primary" href="#resources">Get pretrained weights</a>
+            <a class="pill" href="#quickstart">Jump to Python quickstart</a>
+          </div>
+        </div>
+        <div class="wf-specs">
+          <div class="wf-spec">
+            <small>Architecture</small>
+            <strong>ConvNeXt-Tiny (DINOv3)</strong>
+            <span>27.8M params · 128×128 px crops</span>
+          </div>
+          <div class="wf-spec">
+            <small>Training Style &amp; Data</small>
+            <strong>log<sub>10</sub>-Huber + <span class="mono">photo_gray</span></strong>
+            <span>Real footage only (no synth needed)</span>
+          </div>
+          <div class="wf-spec">
+            <small>Offline Batch Mode</small>
+            <strong>5-fold ensemble · full track</strong>
+            <span>0.060 dex (±15%) · −3.9% biomass (20 fr: 0.073/fold)</span>
+          </div>
+          <div class="wf-spec">
+            <small>Real-Time Mode</small>
+            <strong>Single fold · 6.5–8.7 ms/frame</strong>
+            <span>0.070 ± 0.008 dex · &gt;100 fps live</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-steps">
+        <div class="wf-step">
+          <span class="wf-num">1</span>
+          <div>
+            <h4>Track workers &amp; export 128×128 crops</h4>
+            <p>Run <a href="https://github.com/FabianPlum/omni_trax" target="_blank" rel="noopener">OmniTrax</a> (or any bounding-box tracker) on overhead/angled trail video to extract centred cutouts grouped by <span class="mono">track_id</span>.</p>
+          </div>
+        </div>
+        <div class="wf-step">
+          <span class="wf-num">2</span>
+          <div>
+            <h4>Predict mass with released weights</h4>
+            <p>Run the 5-fold <span class="mono">ConvNeXt-D3 (photo_gray)</span> ensemble (averaging log<sub>10</sub> outputs) for publication accuracy, or 1 fold for live monitoring (&gt;12,600 crops/s batched).</p>
+          </div>
+        </div>
+        <div class="wf-step">
+          <span class="wf-num">3</span>
+          <div>
+            <h4>Take the track median over ≥20 frames</h4>
+            <p>Just 20 frames (≈ 0.67 s at 30 fps) captures <strong>94%</strong> of full-track error reduction, cancelling leaf occlusions and posture blur before plotting size–frequency or biomass flux.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf-adapt-grid">
+      <article class="wf-card reveal">
+        <div class="wf-k">Scenario A · Controlled lab arena</div>
+        <h4>Fixed camera &amp; steady lighting</h4>
+        <p>When working inside a repeatable lab rig with fixed illumination and camera distance, supervised <strong>ConvNeXt-Tiny (IN-22k)</strong> or higher-resolution <strong>224×224 DINOv3</strong> squeezes out extra in-rig precision.</p>
+        <div class="wf-foot">128² IN-22k: 0.069–0.071 dex (<i>R</i><sup>2</sup> &gt; 0.96) · 224² D3: 0.053 dex (11.7% MAPE)</div>
+      </article>
+      <article class="wf-card reveal">
+        <div class="wf-k">Scenario B · Shifting camera height</div>
+        <h4>Mild or large zoom variation</h4>
+        <p>Default weights assume roughly consistent magnification. Fine-tuning with <strong><span class="mono">scale_mild</span> ([0.9, 1.1]×)</strong> cuts zoom sensitivity 3× while improving ID accuracy; use <strong><span class="mono">scale_strong</span> ([0.5, 2.0]×)</strong> for large altitude shifts.</p>
+        <div class="wf-foot"><span class="mono">scale_mild</span>: <i>β</i><sub>ID</sub> = +0.66, 0.060 dex · <span class="mono">scale_strong</span>: <i>β</i><sub>ID</sub> = +0.08</div>
+      </article>
+      <article class="wf-card reveal">
+        <div class="wf-k">Scenario C · New backgrounds or species</div>
+        <h4>Add <em>replicAnt</em> synthetic renders</h4>
+        <p>Missing field substrates or worker size bins? Mix <strong>35% clutter-matched <em>replicAnt</em></strong> renders during fine-tuning. Starting a brand-new polymorphic species? Scan ~20 specimens with <em>scAnt</em> to train a zero-shot starter before weighing hundreds of live ants.</p>
+        <div class="wf-foot">LOEO→Test-B: 0.065 dex (<i>p</i> = 0.033) · LMO→Test-B: 0.073 dex · Synth-only: <i>R</i><sup>2</sup> = 0.497</div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ============================== FIGURES ============================== -->
-<section class="section alt" id="figures">
+<section class="section" id="figures">
   <div class="container">
     <div class="section-head reveal">
       <div class="kicker">Publication figures</div>
@@ -330,7 +490,7 @@
 </section>
 
 <!-- ============================== RESOURCES ============================== -->
-<section class="section" id="resources">
+<section class="section alt" id="resources">
   <div class="container">
     <div class="section-head reveal">
       <div class="kicker">Release resources</div>
@@ -461,7 +621,7 @@ python -m wolo_v2.eval_vs_humans</code></pre>
 </section>
 
 <!-- ============================== CITE ============================== -->
-<section class="section alt" id="cite">
+<section class="section" id="cite">
   <div class="container">
     <div class="cite-wrap">
       <div class="reveal">

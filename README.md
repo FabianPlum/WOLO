@@ -31,12 +31,47 @@ Inspired by E. O. Wilson's visual size-classification experiments, **WOLO (*Wils
 - **Curated multi-domain datasets:** `3.0M` synchronised multi-camera real cutouts (*MultiCamAnts*: 100 weighed workers across 3 cameras and 5 substrates), `1.63M` synthetic *replicAnt* cutouts generated from photogrammetric digital twins, and two external out-of-distribution (OOD) benchmarks (*Test-A* and the crowded *Test-B* foraging trail, $n = 153$ workers).
 - **Strict individual-disjoint evaluation:** All video frames are grouped strictly by individual worker (`ant_id`) across 5-fold unseen-individual (ID), 5-fold leave-one-environment-out (LOEO), leave-mass-classes-out (LMO), and zero-shot OOD protocols.
 - **In-rig & unseen-substrate accuracy:** *ConvNeXt-Tiny* (ImageNet-22k) trained with scale-symmetric $\log_{10}$-Huber loss achieves **0.071 dex** (`18.7%` MAPE, $R^2_{\log_{10}} = 0.964$) on unseen individuals and **0.069 dex** ($R^2_{\log_{10}} = 0.961$) on unseen substrates (5-fold pooled, $n = 100$).
-- **Zero-shot colony biomass recovery:** Self-supervised *ConvNeXt-Tiny* (DINOv3) with photometric and greyscale augmentation (`photo_gray`) reaches **0.070 ± 0.008 dex** across folds on crowded OOD foraging trails (*Test-B*); its 5-fold ensemble reaches **0.060 dex** (`13.9%` MAPE, $R^2_{\log_{10}} = 0.870$) and recovers total colony biomass to within **−3.9%**.
+- **Zero-shot colony biomass recovery (Real data only):** Self-supervised *ConvNeXt-Tiny* (DINOv3) trained on **real footage only** with photometric and greyscale augmentation (`photo_gray`) reaches **0.070 ± 0.008 dex** across folds on crowded OOD foraging trails (*Test-B*); its 5-fold ensemble reaches **0.060 dex** (≈ ±15% fold error; `6.7%` median error, `13.9%` MAPE, $R^2_{\log_{10}} = 0.870$) and recovers total colony biomass to within **−3.9%**.
 - **Outperforms human annotators in real time:** Evaluated strictly on single raw frames, WOLO achieves **65.4%** 5-class survey-mix accuracy (**76.5%** on OOD *Test-B*, **88.9%** with track-median aggregation) versus **39.8%** for all human participants ($n = 14$) and **45.3%** for experts, while running ~1,000× faster (~6.5 ms/frame).
 
 WOLO predictions integrate directly with [OmniTrax](https://github.com/FabianPlum/omni_trax) for combined multi-animal tracking, pose estimation, and continuous body-mass estimation:
 
 ![](images/DARK-MODE_2019-08-03_bramble-left-demo.gif)
+
+---
+
+## Recommended Model & Workflow for Foraging Studies
+
+To drop WOLO directly into your ant foraging pipeline without sifting through all 136 benchmark runs, start with the default recipe below and adapt only when your camera setup or species differs:
+
+| Study Scenario | Architecture | Training Style & Data | Usage Mode & Expected Accuracy |
+| :--- | :--- | :--- | :--- |
+| **Default: Wild / uncalibrated trails** | **ConvNeXt-Tiny (DINOv3)** | `log10-Huber` (`δ=0.08`) + `photo_gray` on **real footage only** (`128×128 px`) | Track via [OmniTrax](https://github.com/FabianPlum/omni_trax) & take **median over ≥20 frames** (~0.67 s at 30 fps = 94% of full-track gain). **Full-track 5-fold ensemble**: **0.060 dex (±15%)**, 6.7% median, 13.9% MAPE, **−3.9% colony biomass** (20 frames: 0.073 dex per fold). **Single fold**: 0.070 dex, **6.5–8.7 ms/frame**. |
+| **Controlled lab arena** (fixed camera & light) | **ConvNeXt-Tiny (IN-22k)** or **DINOv3 (`224×224`)** | `log10-Huber` + `standard` on **real footage only** | Per-track median (≥20 frames). `128²` IN-22k: **0.069–0.071 dex** (~19% MAPE, $R^2 > 0.96$). `224²` DINOv3 (f0): **0.053 dex** (11.7% MAPE, $R^2 = 0.982$). |
+| **Variable camera height / zoom drift** | **ConvNeXt-Tiny (DINOv3)** | Fine-tune with `scale_mild` (`[0.9, 1.1]×`) or `scale_strong` (`[0.5, 2.0]×`) | Cuts zoom sensitivity 3× (`β`: `~2.0 → +0.66`, `0.060 dex` ID) or eliminates it (`β = +0.08` under `scale_strong`). |
+| **Missing substrates, size gaps, or new species** | **ConvNeXt-Tiny (DINOv3)** | Mix **35% clutter-matched *replicAnt*** renders (`synth_standard`/`all`), or `synth-only` bootstrap | Cuts unseen-substrate OOD error (**0.076 → 0.065 dex**, *p* = 0.033) & missing-size OOD error (**0.099 → 0.073 dex**); `synth-only` gives a zero-shot starter ($R^2 = 0.497$) from ~20 *scAnt* 3D scans. |
+
+### Does the Best Model Use Synthetic (*replicAnt*) Data?
+
+**No — our single highest-scoring wild-trail model (`ConvNeXt-Tiny` DINOv3 + `photo_gray`, `0.060 dex`) is trained on real *MultiCamAnts* imagery only.** When you already have full multi-substrate real footage, photometric + greyscale jitter alone suffices.
+
+However, in the **data-scarcity scenarios that most often bottleneck field biology labs**, mixing **35% *replicAnt* synthetic renders** delivers substantial, verified gains:
+
+1. **Missing recording backgrounds (5-fold LOEO → OOD *Test-B*):** Cuts wild-trail error from `0.076` to **`0.065 dex`** (`16.5% → 14.4%` MAPE, colony biomass error `−11.4% → −6.9%`, paired Wilcoxon *p* = 0.033) — outperforming LOEO `photo_gray` (`0.069 dex`). While pooled in-rig LOEO stays unchanged (`0.090` vs. `0.090 dex`), Fold-0 *dry leaves* drops from `0.059` to `0.045–0.048 dex` under `synth_simple`/`synth_standard` (`synth_all`: `0.061 dex`).
+2. **Missing body-size classes (LMO → OOD *Test-B*):** When 4 intermediate mass bins are absent from real training video, adding *replicAnt* drops wild-trail error from `0.099` to **`0.073 dex`** (`24.5% → 17.6%` MAPE) and lifts $R^2_{\log_{10}}$ from `0.790` to **`0.860`**.
+3. **Stability under `standard` augmentation (5-fold ID → *Test-B*):** Cuts cross-fold OOD SD **3.0×** (`0.068 → 0.023 dex`), trims unseen-ID error (`0.081 → 0.073 dex`, `+0.6%` biomass), and highlights that clutter density matters (`synth_standard` `0.071` vs. stripped `synth_simple` `0.117 dex`).
+4. **Bootstrapping a new species with zero real training videos (`synth-only`):** Trained *exclusively* on 3D *scAnt* + *replicAnt* digital twins (zero real ants seen), `ConvNeXt-D3` still transfers zero-shot to live wild trails (`0.194 dex`, $R^2 = 0.497$, $\beta = +0.07$).
+
+### How to Read the Metrics (Plain-Language Guide)
+
+| Metric / Split | What It Measures | How to Read It in a Foraging Study |
+| :--- | :--- | :--- |
+| **`log10 MAE` [dex] & `GMFE`** ↓ | Average error in base-10 log mass | Treats a 1 mg minim and a 50 mg major equally. Convert via $10^{\text{dex}}$: **`0.060 dex` ≈ ±15%** (`1.15×`), `0.08 dex` ≈ ±20%, `0.15 dex` ≈ ±41%. |
+| **`MAPE` / `MedAPE` [%]** ↓ | Mean / median percentage error | On wild trails, a typical worker is off by **6.7% (`MedAPE`)**; rare occluded frames lift the mean (`MAPE`) to **13.9%**. |
+| **`R²_log10` & `5-class ACC`** ↑ | Log-mass variance explained & caste-bin match | `1.00` = balance match (`0.87–0.96` = tight tracking across 0.4–59 mg). `5-class ACC` = exact match to Wilson's 5 caste bins. |
+| **`W1`, `KS`, & `Biomass err.`** | Colony size–frequency recovery | `W1` = curve shift (dex); `KS` *p* > 0.05 = statistically indistinguishable shape; `Biomass err.` = total foraging mass accuracy (**−3.9%**). |
+| **Scale slope `β`** | Sensitivity to digital crop zoom (`0.6–1.6×`) | `β = 3` (volume ruler), `β = 2` (2D pixel-area ruler), **`β = 0` (pure shape/allometry reader immune to camera distance)**. |
+| **`ID` / `LOEO` / `LMO` / `Test-B`** | Four strictly unseen-ant test splits | **ID**: new ants on known lab substrates; **LOEO**: unseen substrate; **LMO**: 4 missing size bins; **Test-B**: zero-shot transfer to crowded wild trails. |
 
 ---
 
