@@ -1,111 +1,201 @@
-[![license](https://img.shields.io/github/license/evo-biomech/replicAnt.svg?style=flat)](https://github.com//evo-biomech/replicAnt)
-[![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
-![Unreal Engine](https://img.shields.io/badge/Made%20with-UNREAL%20ENGINE%205-%23313131.svg?&logo=unrealengine)
+[![Project Page](https://img.shields.io/badge/Project%20Page-fabianplum.github.io%2FWOLO-0f766e?style=flat)](https://fabianplum.github.io/WOLO/)
+[![Interactive Story](https://img.shields.io/badge/Interactive-Paper%20Walkthrough-1d4ed8?style=flat)](https://fabianplum.github.io/WOLO/story.html)
+[![License: MIT](https://img.shields.io/github/license/FabianPlum/WOLO.svg?style=flat)](LICENSE)
+[![Python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
+[![Zenodo](https://img.shields.io/badge/Zenodo-Datasets%20%26%20Models-1682d4?style=flat)](https://zenodo.org/records/11167521)
 
-# WOLO
-**Wilson Only Looks Once** - official GitHub repo, containing data parsing and generation files, links to all used datasets and training as well as evaluation routines.
+# WOLO — Wilson Only Looks Once
 
-by [Fabian Plum](https://fabianplum.com/) & [David Labonte](https://twitter.com/EvoBiomech)
+**Estimating ant body mass from reference-free images using deep neural networks**
 
-___
+by [Fabian Plum](https://fabianplum.com/), Lena Plum, Corvin Bischoff & [David Labonte](https://www.imperial.ac.uk/people/d.labonte)
+
+**[Project & Paper Page](https://fabianplum.github.io/WOLO/)** · **[Interactive Walkthrough](https://fabianplum.github.io/WOLO/story.html)** · **[Manuscript (PDF)](https://fabianplum.github.io/WOLO/assets/WOLO_manuscript.pdf)** · **[Supplementary Information (PDF)](https://fabianplum.github.io/WOLO/assets/WOLO_Supplementary_Information.pdf)** · **[Zenodo Datasets](https://zenodo.org/records/11167521)**
+
+---
 
 ![](images/atta_colony_1-50mg_render_alpha.png)
 
-_rendered image of synthetic leafcutter ant colony, digitised using [scAnt](https://github.com/evo-biomech/scAnt), rigged and rendered in [Blender](https://www.blender.org/), synthetic datasets generated with [replicAnt](https://github.com/evo-biomech/replicAnt) in [Unreal Engine](https://www.unrealengine.com/en-US)_
+*Rendered colony of polymorphic leaf-cutter ant workers (Atta vollenweideri), digitised with [scAnt](https://github.com/evo-biomech/scAnt), rigged and rendered in [Blender](https://www.blender.org/), with synthetic training datasets generated using [replicAnt](https://github.com/evo-biomech/replicAnt) in Unreal Engine.*
 
-___
+---
 
-# Project Description
+## Overview
 
-This repo and page are a work in progress and will be continuously updated as Fabi attempts to submit his PhD thesis by the end of the year.
+Objects that scale isometrically appear identical across magnifications, making reference-free visual size estimation ill-posed. Polymorphic workers of the leaf-cutter ant *Atta vollenweideri* break this symmetry: across more than **two orders of magnitude in body mass (0.4–59 mg)**, their body proportions vary allometrically with size.
 
-WOLO data can then be integrated with OmniTrax estimates for combined tracking / pose / size estimation:
+Inspired by E. O. Wilson's visual size-classification experiments, **WOLO (*Wilson Only Looks Once*)** is an end-to-end dataset suite, benchmark, and modelling framework for predicting continuous worker body mass directly from reference-free **128 × 128 px** image cutouts. Explore the interactive benchmark tables, figures, and animated paper walkthrough on the **[WOLO project page](https://fabianplum.github.io/WOLO/)**.
+
+### Highlights
+
+- **Curated multi-domain datasets:** `3.0M` synchronised multi-camera real cutouts (*MultiCamAnts*: 100 weighed workers across 3 cameras and 5 substrates), `1.63M` synthetic *replicAnt* cutouts generated from photogrammetric digital twins, and two external out-of-distribution (OOD) benchmarks (*Test-A* and the crowded *Test-B* foraging trail, $n = 153$ workers).
+- **Strict individual-disjoint evaluation:** All video frames are grouped strictly by individual worker (`ant_id`) across 5-fold unseen-individual (ID), 5-fold leave-one-environment-out (LOEO), leave-mass-classes-out (LMO), and zero-shot OOD protocols.
+- **In-rig & unseen-substrate accuracy:** *ConvNeXt-Tiny* (ImageNet-22k) trained with scale-symmetric $\log_{10}$-Huber loss achieves **0.071 dex** (`18.7%` MAPE, $R^2_{\log_{10}} = 0.964$) on unseen individuals and **0.069 dex** ($R^2_{\log_{10}} = 0.961$) on unseen substrates (5-fold pooled, $n = 100$).
+- **Zero-shot colony biomass recovery:** Self-supervised *ConvNeXt-Tiny* (DINOv3) with photometric and greyscale augmentation (`photo_gray`) reaches **0.070 ± 0.008 dex** across folds on crowded OOD foraging trails (*Test-B*); its 5-fold ensemble reaches **0.060 dex** (`13.9%` MAPE, $R^2_{\log_{10}} = 0.870$) and recovers total colony biomass to within **−3.9%**.
+- **Outperforms human annotators in real time:** Evaluated strictly on single raw frames, WOLO achieves **65.4%** 5-class survey-mix accuracy (**76.5%** on OOD *Test-B*, **88.9%** with track-median aggregation) versus **39.8%** for all human participants ($n = 14$) and **45.3%** for experts, while running ~1,000× faster (~6.5 ms/frame).
+
+WOLO predictions integrate directly with [OmniTrax](https://github.com/FabianPlum/omni_trax) for combined multi-animal tracking, pose estimation, and continuous body-mass estimation:
 
 ![](images/DARK-MODE_2019-08-03_bramble-left-demo.gif)
-___
 
-# Example synthetic images
+---
 
-Generated from 3D models of specimens digitised with the latest build of [scAnt](https://github.com/evo-biomech/scAnt).
+## Quickstart
 
-![](images/1.1_mg_comp_old_new.jpg)
+### 1. Install
 
-### _Atta vollenweideri_ - 20 weight class dataset:
+```bash
+git clone https://github.com/FabianPlum/WOLO.git
+cd WOLO
 
-The following samples are part of the datasets used to train detection, regressor, and classifier networks, and
-have been generated with [***replicAnt* - generating annotated images of animals in complex environments with Unreal
-Engine**](https://www.biorxiv.org/content/10.1101/2023.04.20.537685v1).
+conda create -n wolo python=3.11 -y
+conda activate wolo
 
+# Install PyTorch (select the CUDA wheel matching your GPU) + dependencies
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+pip install timm numpy pandas scipy opencv-python matplotlib
+```
 
+### 2. Single-Cutout Inference
+
+```python
+import cv2
+import torch
+from wolo_v2.models import build_model, WoloLoss
+
+# ConvNeXt-Tiny (DINOv3, photo_gray): strongest zero-shot transfer to foraging trails
+model, mean, std = build_model("convnext_tiny_dinov3", "log_huber", img_size=128)
+ckpt = torch.load("path/to/checkpoint/best.pt", map_location="cpu")
+model.load_state_dict(ckpt["model"])
+model.eval()
+decoder = WoloLoss("log_huber")
+
+# Reference-free 128x128 px RGB cutout of a single worker
+img = cv2.cvtColor(cv2.imread("ant_cutout.png"), cv2.COLOR_BGR2RGB)
+x = torch.from_numpy(img).permute(2, 0, 1).float()[None] / 255.0
+x = (x - torch.tensor(mean).view(1, 3, 1, 1)) / torch.tensor(std).view(1, 3, 1, 1)
+
+with torch.no_grad():
+    mass_mg = decoder.predict_mass_mg(model(x)).item()
+print(f"Predicted body mass: {mass_mg:.1f} mg")
+```
+
+### 3. Training & Benchmark Reproduction
+
+```bash
+# Train ConvNeXt-Tiny (DINOv3, photo_gray) across all five individual-disjoint ID folds
+for k in 0 1 2 3 4; do
+  python -m wolo_v2.train \
+    --run_name id_fold_${k}_convnextD3_photo_gray \
+    --backbone convnext_tiny_dinov3 --loss log_huber \
+    --split_type id --fold fold_${k} --aug photo_gray \
+    --img_size 128 --epochs 20 --batch_size 256 --lr 1e-4 \
+    --eval_scale_response --save_preds
+done
+
+# Leave-one-environment-out (e.g. held-out dry leaves substrate)
+python -m wolo_v2.train \
+  --run_name loeo_dry-leaves_convnextD3 \
+  --backbone convnext_tiny_dinov3 --split_type loeo --fold loeo_dry-leaves
+
+# Pool out-of-fold predictions, compute bootstrap CIs & paired tests, and evaluate vs humans
+python -m wolo_v2.build_paper_tables
+python -m wolo_v2.eval_vs_humans
+```
+
+---
+
+## Datasets, 3D Models & Checkpoints
+
+All image datasets, photogrammetric 3D meshes, trained model checkpoints, and full supplementary metric tables are archived on Zenodo under **CC-BY 4.0**:
+
+| Resource | Description | Zenodo Archive |
+| :--- | :--- | :--- |
+| **Datasets** | *MultiCamAnts*, *Test-A*, *Test-B*, and *replicAnt* synthetic cutout pools | [10.5281/zenodo.11167521](https://zenodo.org/records/11167521) |
+| **3D Photogrammetric Models** | Textured *scAnt* digital twins of scanned *Atta vollenweideri* workers | [10.5281/zenodo.11167946](https://zenodo.org/records/11167946) |
+| **Trained Checkpoints** | Model weights for the benchmarked backbones and 5-fold splits | [10.5281/zenodo.14746456](https://zenodo.org/records/14746456) |
+| **Supplementary Tables** | Complete per-run, per-fold, and per-protocol evaluation tables | [10.5281/zenodo.14747391](https://zenodo.org/records/14747391) |
+
+### Example Synthetic Samples (*replicAnt*)
+
+Generated from photogrammetric 3D models digitised with [scAnt](https://github.com/evo-biomech/scAnt) and rendered across randomised substrates and lighting using [replicAnt](https://doi.org/10.1038/s41467-023-42898-9):
 
 <table style="padding:10px">
-  <tr> 
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00000.JPG width = 500px ></td>
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00002.JPG width = 500px ></td>
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00003.JPG width = 500px ></td>
+  <tr>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00000.JPG" width="320" alt="Synthetic Atta vollenweideri sample 1"></td>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00002.JPG" width="320" alt="Synthetic Atta vollenweideri sample 2"></td>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00003.JPG" width="320" alt="Synthetic Atta vollenweideri sample 3"></td>
   </tr>
-  <tr> 
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00004.JPG width = 500px ></td>
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00005.JPG width = 500px ></td>
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00006.JPG width = 500px ></td>
+  <tr>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00004.JPG" width="320" alt="Synthetic Atta vollenweideri sample 4"></td>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00005.JPG" width="320" alt="Synthetic Atta vollenweideri sample 5"></td>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00006.JPG" width="320" alt="Synthetic Atta vollenweideri sample 6"></td>
   </tr>
-  <tr> 
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00007.JPG width = 500px ></td>
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00009.JPG width = 500px ></td>
-   <td><img src=images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00015.JPG width = 500px ></td>
+  <tr>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00007.JPG" width="320" alt="Synthetic Atta vollenweideri sample 7"></td>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00009.JPG" width="320" alt="Synthetic Atta vollenweideri sample 8"></td>
+    <td><img src="images/Pretty_samples/Atta-vollenweideri-synth-equilised-histograms-PLANTS_00015.JPG" width="320" alt="Synthetic Atta vollenweideri sample 9"></td>
   </tr>
 </table>
 
-### 3D models and datasets
-- 3D Models [10.5281/zenodo.11167946](https://zenodo.org/records/11167946)
-- Datasets [10.5281/zenodo.11167521](https://zenodo.org/records/11167521)
+---
 
-### References
+## Citation
 
-When using **WOLO** datasets and models or our other projects in your work, please make sure to cite them:
+If you use WOLO code, datasets, or trained models in your work, please cite:
 
-    @article{Plum2024B,
-	    author = {Plum, Fabian and Plum, Lena and Bischoff, Corvin and Labonte, David},
-	    title = {WOLO: Wilson Only Looks Once {\textendash} Estimating ant body mass from reference-free images using deep convolutional neural networks},
-	    elocation-id = {2024.05.15.594277},
-	    year = {2024},
-	    doi = {10.1101/2024.05.15.594277},
-	    publisher = {Cold Spring Harbor Laboratory},
-	    URL = {https://www.biorxiv.org/content/early/2024/05/17/2024.05.15.594277},
-	    journal = {bioRxiv}}
+```bibtex
+@article{Plum2024WOLO,
+  author    = {Plum, Fabian and Plum, Lena and Bischoff, Corvin and Labonte, David},
+  title     = {{WOLO}: Wilson Only Looks Once {\textendash} Estimating ant body mass from reference-free images using deep neural networks},
+  journal   = {bioRxiv},
+  year      = {2024},
+  elocation-id = {2024.05.15.594277},
+  doi       = {10.1101/2024.05.15.594277},
+  publisher = {Cold Spring Harbor Laboratory},
+  url       = {https://www.biorxiv.org/content/10.1101/2024.05.15.594277}
+}
+```
 
-    @article{PlumLabonte2021,
-        title = {scAnt — An open-source platform for the creation of 3D models of arthropods (and other small objects)},
-        author = {Plum, Fabian and Labonte, David},
-        doi = {10.7717/peerj.11155},
-        issn = {21678359},
-        journal = {PeerJ},
-        keywords = {3D,Digitisation,Macro imaging,Morphometry,Photogrammetry,Zoology},
-        volume = {9},
-        year = {2021}}
-    
-    @article{Plum2024, 
-        title = {OmniTrax: A deep learning-driven multi-animal tracking and pose-estimation add-on for Blender},
-        doi = {10.21105/joss.05549}, 
-        url = {https://doi.org/10.21105/joss.05549},
-        year = {2024}, publisher = {The Open Journal}, 
-        volume = {9}, number = {95}, pages = {5549}, 
-        author = {Fabian Plum},  
-        journal = {Journal of Open Source Software}}
+If you also use the companion 3D models, synthetic pipeline, or tracking integration, please cite:
 
-    @article{Plum2023,
-        title = {replicAnt: a pipeline for generating annotated images of animals in complex environments using Unreal Engine},
-        author = {Plum, Fabian and Bulla, René and Beck, Hendrik K and Imirzian, Natalie and Labonte, David},
-        doi = {10.1038/s41467-023-42898-9},
-        issn = {2041-1723},
-        journal = {Nature Communications},
-        url = {https://doi.org/10.1038/s41467-023-42898-9},
-        volume = {14},
-        year = {2023}}
+```bibtex
+@article{PlumLabonte2021,
+  title   = {scAnt -- An open-source platform for the creation of 3D models of arthropods (and other small objects)},
+  author  = {Plum, Fabian and Labonte, David},
+  journal = {PeerJ},
+  volume  = {9},
+  year    = {2021},
+  doi     = {10.7717/peerj.11155}
+}
+
+@article{Plum2023,
+  title   = {replicAnt: a pipeline for generating annotated images of animals in complex environments using Unreal Engine},
+  author  = {Plum, Fabian and Bulla, René and Beck, Hendrik K. and Imirzian, Natalie and Labonte, David},
+  journal = {Nature Communications},
+  volume  = {14},
+  year    = {2023},
+  doi     = {10.1038/s41467-023-42898-9}
+}
+
+@article{Plum2024,
+  title     = {OmniTrax: A deep learning-driven multi-animal tracking and pose-estimation add-on for Blender},
+  author    = {Plum, Fabian},
+  journal   = {Journal of Open Source Software},
+  volume    = {9},
+  number    = {95},
+  pages     = {5549},
+  year      = {2024},
+  doi       = {10.21105/joss.05549}
+}
+```
+
+---
 
 ## Contributing
+
 Pull requests are warmly welcome. For major changes, please open an issue first to discuss what you would like to change.
 
 ## License
-© Fabian Plum, David Labonte 2023
-[MIT License](https://choosealicense.com/licenses/mit/)
+
+Code is released under the **[MIT License](LICENSE)** (© 2026 Fabian Plum, David Labonte). Datasets, 3D photogrammetric models, trained checkpoints, and supplementary tables on Zenodo are released under **[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)**.
