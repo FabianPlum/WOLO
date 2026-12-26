@@ -163,12 +163,12 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 <div class="lane" id="w-ln0"><b class="lane-l">MultiCamAnts · recording arena</b></div>
 <div class="lane" id="w-ln1"><b class="lane-l">Test-B · crowded foraging trail</b></div></figure>
 <figure class="pn"><figcaption>Log-mass ruler <span>five human-survey classes</span></figcaption><svg id="w-s1r" viewBox="0 0 340 150" role="img" aria-label="Log mass ruler"></svg></figure>
-<figure class="pn"><figcaption>Foreground pixel-area baseline <span>R²<sub>log₁₀</sub> by substrate</span></figcaption><svg id="w-s1b" viewBox="0 0 340 150" role="img" aria-label="Pixel area baseline"></svg></figure>
+<figure class="pn"><figcaption>Foreground pixel-area baseline <span>R²<sub>log₁₀</sub> (variance explained) by substrate</span></figcaption><svg id="w-s1b" viewBox="0 0 340 150" role="img" aria-label="Pixel area baseline"></svg></figure>
 </div></section>
 
 <section class="w-scene" aria-label="Individual-disjoint protocol">
 <div class="s-head"><div><div class="s-kick">02 · Individual-disjoint splits</div><h2>Every error is measured on ants the model has never seen</h2></div>
-<p class="s-lede">Video tracking yields thousands of near-identical frames per worker. Split frames <b>within</b> a track and the test set holds individuals the network already knows. WOLO groups every split strictly by <b>ant_id</b>; a temporal-split diagnostic shows how much this matters.</p></div>
+<p class="s-lede">Video tracking yields thousands of near-identical frames per worker, so WOLO groups every split strictly by <b>ant_id</b>. Error is reported in <b>dex</b> (base-10 logarithmic decade error, log₁₀MAE; 0.060 dex ≈ ±15%) and <b>MAPE</b> (Mean Absolute Percentage Error) — a temporal-split check shows seen ants look 2.25× easier than unseen ones.</p></div>
 <div class="s-body g2">
 <figure class="pn"><figcaption>Frame sorter <span>5 of 100 tracked ants shown</span></figcaption>
 <div class="seg" id="w-s2seg"><button>Within-ant temporal split</button><button>Individual-disjoint (ant_id)</button></div>
@@ -212,7 +212,7 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 
 <section class="w-scene" aria-label="WOLO versus humans">
 <div class="s-head"><div><div class="s-kick">06 · WOLO vs. humans</div><h2>One frame, 6.5 ms, and better than the experts</h2></div>
-<p class="s-lede">Fourteen people (five leaf-cutter-ant researchers) sorted 30 crops into five mass classes at <b>≈6 s</b> per image. On single raw frames, ConvNeXt-D3 (photo_gray) is <b>+20.1 pp</b> more accurate than the experts and about <b>1,000×</b> faster.</p></div>
+<p class="s-lede">Fourteen people (five leaf-cutter-ant researchers) sorted 30 crops into five mass classes at <b>≈6 s</b> per image. On single raw frames, ConvNeXt-D3 (photo_gray) is <b>+20.1 percentage points (pp)</b> more accurate than the experts (with 2.2× lower MAPE) and about <b>1,000×</b> faster.</p></div>
 <div class="s-body g3">
 <figure class="pn"><figcaption>Latency race <span>real time</span></figcaption><svg id="w-s6r" viewBox="0 0 224 214" role="img" aria-label="Latency race"></svg></figure>
 <figure class="pn"><figcaption>Single-frame 5-class survey</figcaption><div class="seg" id="w-s6m"><button>Accuracy</button><button>MAPE</button></div><svg id="w-s6b" viewBox="0 0 224 186" role="img" aria-label="Accuracy and MAPE bars"></svg></figure>

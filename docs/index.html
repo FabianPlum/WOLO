@@ -105,13 +105,32 @@
       </a>
     </div>
 
+    <!-- Colony polymorphism scale lineup (high up in hero) -->
+    <figure class="colony-range" aria-labelledby="colonyRangeCap">
+      <div class="colony-head">
+        <span class="colony-title"><strong>Single-colony worker size range</strong> · <em>Atta vollenweideri</em></span>
+        <span class="colony-badge">1 mg minim → 50 mg major · true relative scale</span>
+      </div>
+      <div class="colony-stage">
+        <img src="assets/atta_colony_1-50mg_render_alpha.png" width="2200" height="323" alt="True-to-scale 3D rendered lineup of Atta vollenweideri leaf-cutter ant workers from a single colony spanning 1 mg minims to 50 mg majors.">
+      </div>
+      <div class="colony-ruler" aria-hidden="true">
+        <span>~1 mg minim</span>
+        <span class="colony-ruler-line"><i>&gt;2 orders of magnitude in body mass inside one nest</i></span>
+        <span>~50 mg major</span>
+      </div>
+      <figcaption class="colony-cap" id="colonyRangeCap">
+        All workers shown come from a <strong>single leaf-cutter ant colony</strong> (3D-scanned with <em>scAnt</em> and rendered to exact relative scale). Because head, thorax, and leg proportions change allometrically with size, WOLO reads continuous body mass directly from shape — without a physical scale bar.
+      </figcaption>
+    </figure>
+
     <!-- Specimen teaser strip -->
     <div class="specimens" aria-labelledby="specTitle">
       <div class="spec-head">
-        <div class="spec-title" id="specTitle"><strong>Real <em>Atta vollenweideri</em> workers</strong> · 128×128 px reference-free cutouts, <span class="mono">1.2 mg → 36.8 mg</span></div>
+        <div class="spec-title" id="specTitle"><strong>Real <em>Atta vollenweideri</em> cutouts</strong> · 128×128 px reference-free crops, <span class="mono">1.2 mg → 36.8 mg</span></div>
         <div class="seg" role="group" aria-label="Choose specimen dataset">
-          <button type="button" data-spec="id" aria-pressed="true">MultiCamAnts</button>
-          <button type="button" data-spec="testb" aria-pressed="false">OOD Test-B</button>
+          <button type="button" data-spec="id" aria-pressed="true">MultiCamAnts (lab)</button>
+          <button type="button" data-spec="testb" aria-pressed="false">Wild Trail (Test-B)</button>
         </div>
       </div>
       <div class="spec-grid" id="specGrid" aria-live="polite"></div>
@@ -120,7 +139,7 @@
         <div class="axis-ticks"><span>1 mg</span><span>2</span><span>5</span><span>10</span><span>20</span><span>50 mg</span></div>
         <div class="axis-legend"><span><i class="lt"></i>Ground truth (balance)</span><span><i class="lp"></i>WOLO prediction</span></div>
       </div>
-      <p class="spec-note" id="specNote">Unseen individuals from the multi-camera recording rig (<em>MultiCamAnts</em>), one per 5-class mass bin. Positions on a log<sub>10</sub>-mass axis.</p>
+      <p class="spec-note" id="specNote">Unseen individuals from the multi-camera recording rig (<em>MultiCamAnts</em>), one per 5-class mass bin. Positions on a logarithmic (log<sub>10</sub>) mass axis.</p>
     </div>
   </div>
 </section>
@@ -132,26 +151,38 @@
       <article class="metric reveal" style="--c: var(--teal)">
         <div class="m-label">Zero-shot wild trail</div>
         <div class="m-value">0.060<span class="unit">dex</span></div>
-        <div class="m-sub">≈ ±15% fold · 6.7% median · 13.9% MAPE</div>
-        <p class="m-desc">Best trail model (<em>Test-B</em>, <i>n</i>&nbsp;=&nbsp;153): <strong>Real-only</strong> ConvNeXt-D3 (<span class="mono">photo_gray</span>), 88.9% 5-class ACC.</p>
+        <div class="m-sub">≈ ±15% fold · 6.7% MedAPE · 13.9% MAPE</div>
+        <div class="m-defs">
+          <p><strong>dex</strong> (base-10 log error, log<sub>10</sub>MAE): 10<sup>0.060</sup> ≈ 1.15× average miss — fair across 1–50&nbsp;mg workers.</p>
+          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) on an unseen out-of-distribution (<strong>OOD</strong>) trail (<em>Test-B</em>, <i>n</i>&nbsp;=&nbsp;153, <strong>Real-only</strong> ConvNeXt-D3 <span class="mono">photo_gray</span>).</p>
+        </div>
       </article>
       <article class="metric reveal" style="--c: var(--emerald)">
         <div class="m-label">Colony biomass</div>
         <div class="m-value">−3.9<span class="unit">%</span></div>
-        <div class="m-sub">W<sub>1</sub> = 0.032 dex · KS = 0.085, <i>p</i> = 0.64</div>
-        <p class="m-desc">Mass-frequency distribution of a wild colony recovered (<i>n</i>&nbsp;=&nbsp;153); total biomass error shown.</p>
+        <div class="m-sub">W<sub>1</sub> = 0.032 dex · KS = 0.085 (<i>p</i> = 0.64)</div>
+        <div class="m-defs">
+          <p>Total foraging biomass error across all <i>n</i>&nbsp;=&nbsp;153 wild workers, recovering the colony’s size–frequency curve.</p>
+          <p><strong><i>W</i><sub>1</sub></strong> (Wasserstein-1 distance): 0.032&nbsp;dex (≈ 7.6%) curve shift. <strong>KS</strong> (Kolmogorov–Smirnov test): <i>p</i>&nbsp;=&nbsp;0.64 (&gt;&nbsp;0.05 = statistically indistinguishable from balance ground truth).</p>
+        </div>
       </article>
       <article class="metric reveal" style="--c: var(--coral)">
         <div class="m-label">vs. human experts</div>
         <div class="m-value">+20.1<span class="unit">pp</span></div>
-        <div class="m-sub">65.4% single-frame survey-mix ACC · 76.5% <i>Test-B</i></div>
-        <p class="m-desc">At <strong>6.5&nbsp;ms</strong>/frame (~1,000× faster than humans, &gt;12,600&nbsp;img/s batched).</p>
+        <div class="m-sub">65.4% vs. 45.3% ACC · 43.2% vs. 93.4% MAPE</div>
+        <div class="m-defs">
+          <p><strong>pp</strong> (percentage points): WOLO beats experienced ant researchers by 20.1 percentage points in 5-class accuracy on a single raw frame (76.5% on <em>Test-B</em>), with <strong>2.2× lower MAPE</strong>.</p>
+          <p>Runs at <strong>6.5&nbsp;ms</strong>/frame (~1,000× faster than humans, &gt;12,600&nbsp;img/s batched).</p>
+        </div>
       </article>
       <article class="metric reveal" style="--c: var(--navy)">
         <div class="m-label">Fast track convergence</div>
         <div class="m-value">20<span class="unit">frames</span></div>
         <div class="m-sub">≈ 0.67 s at 30 fps → 94% of full-track gain</div>
-        <p class="m-desc">Taking a brief per-ant track median averages out blur and leaf occlusion; <span class="mono">photo_gray</span> cuts fold SD 8.7×.</p>
+        <div class="m-defs">
+          <p>Taking a brief per-ant <strong>track median</strong> averages out motion blur and leaf occlusion without long tracking.</p>
+          <p>Photometric + greyscale augmentation (<span class="mono">photo_gray</span>) cuts cross-fold <strong>SD</strong> (standard deviation across the 5 training folds) by <strong>8.7×</strong>.</p>
+        </div>
       </article>
     </div>
   </div>
@@ -171,7 +202,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
         <div>
           <h3>Datasets at scale</h3>
-          <p>Over 3.0M multi-camera real cutouts (<em>MultiCamAnts</em>: 100 weighed workers, 3 synchronised cameras, 5 substrates), 1.63M synthetic <em>replicAnt</em> renders from photogrammetric digital twins, and two zero-shot OOD benchmarks: a crowded foraging trail (<em>Test-B</em>) and monochrome single-ant imagery (<em>Test-A</em>).</p>
+          <p>Over 3.0M multi-camera real cutouts (<em>MultiCamAnts</em>: 100 weighed workers, 3 synchronised cameras, 5 substrates), 1.63M synthetic <em>replicAnt</em> renders from photogrammetric digital twins, and two zero-shot out-of-distribution (OOD) benchmarks: a crowded wild foraging trail (<em>Test-B</em>) and monochrome single-ant imagery (<em>Test-A</em>).</p>
           <div class="chips"><span class="chip">2,999,421 real</span><span class="chip">1,629,104 synthetic</span><span class="chip">393 weighed ants</span></div>
         </div>
       </article>
@@ -179,7 +210,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c.6-3 2.6-5 5-5s4.4 2 5 5M12 20c.6-3 2.6-5 5-5s4.4 2 5 5"/><path d="M12 4v16" stroke-dasharray="2 2.4"/></svg></div>
         <div>
           <h3>Individual-disjoint evaluation</h3>
-          <p>All frames are grouped strictly by <span class="mono">ant_id</span> across ID 5-fold, leave-one-environment-out (LOEO), leave-mass-classes-out (LMO) and zero-shot OOD protocols. A within-individual temporal-split diagnostic reports <strong>2.25×</strong> lower error on seen workers than on unseen ones (0.038 vs. 0.086&nbsp;dex), so frame-level splits overstate how well models generalise.</p>
+          <p>All frames are grouped strictly by <span class="mono">ant_id</span> across <strong>in-distribution (ID)</strong> 5-fold (unseen ants on known lab substrates), <strong>leave-one-environment-out (LOEO)</strong> (unseen background substrate), <strong>leave-mass-classes-out (LMO)</strong> (4 missing intermediate size bins), and zero-shot OOD protocols. A within-ant temporal-split check shows <strong>2.25×</strong> lower error on seen workers than unseen ones (0.038 vs. 0.086&nbsp;dex; ≈ ±9% vs. ±22%), proving frame-level splits inflate accuracy.</p>
           <div class="chips"><span class="chip">ID 5-fold</span><span class="chip">LOEO 5-fold</span><span class="chip">LMO</span><span class="chip">Zero-shot OOD</span></div>
         </div>
       </article>
@@ -187,7 +218,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 17c3-.2 4.5-9 8-9s5 8.8 8 9"/><path d="M12 4v4"/></svg></div>
         <div>
           <h3>Scale-symmetric log<sub>10</sub>-Huber &amp; <span class="mono">photo_gray</span> transfer</h3>
-          <p>A Huber loss in log<sub>10</sub>-mass space (δ&nbsp;=&nbsp;0.08&nbsp;dex) beats linear MSE, direct MAPE and 64-bin HL-Gauss. Eight backbones, six objectives and 136 trained models in total. Photometric and greyscale jitter (<span class="mono">photo_gray</span>) costs nothing measurable in-rig and stabilises zero-shot trail transfer.</p>
+          <p>A Huber loss in log<sub>10</sub>-mass space (transition threshold δ&nbsp;=&nbsp;0.08&nbsp;dex ≈ ±20%) beats linear <strong>Mean Squared Error (MSE)</strong>, direct <strong>MAPE</strong>, and <strong>64-bin Histogram Loss with Gaussian targets (HL-Gauss)</strong>. Eight backbones, six objectives, and 136 trained models in total. Photometric and greyscale jitter (<span class="mono">photo_gray</span>) costs nothing measurable in-rig and stabilises zero-shot trail transfer.</p>
           <div class="chips"><span class="chip">8 backbones</span><span class="chip">6 objectives</span><span class="chip">136 models</span></div>
         </div>
       </article>
@@ -195,7 +226,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/></svg></div>
         <div>
           <h3>Mechanistic allometry zoom probe</h3>
-          <p>Every test cutout is digitally zoomed (<i>s</i>&nbsp;∈&nbsp;0.60–1.60×). The response slope <i>β</i> = d&nbsp;log<sub>10</sub><i>m̂</i>&nbsp;/&nbsp;d&nbsp;log<sub>10</sub><i>s</i> tells a pixel-area ruler (<i>β</i>&nbsp;=&nbsp;2) apart from a scale-free shape reader (<i>β</i>&nbsp;=&nbsp;0). Strong zoom randomisation takes <i>β</i><sub>ID</sub> from <strong>+2.14 (no aug.) → +0.08</strong> while keeping <i>R</i><sup>2</sup> at 0.956–0.970.</p>
+          <p>Every test cutout is digitally zoomed (<i>s</i>&nbsp;∈&nbsp;0.60–1.60×). The <strong>scale-response slope <i>β</i></strong> (= d&nbsp;log<sub>10</sub><i>m̂</i>&nbsp;/&nbsp;d&nbsp;log<sub>10</sub><i>s</i>, predicted log-mass shift per log-zoom step) tells a pixel-area ruler (<i>β</i>&nbsp;=&nbsp;2) apart from a scale-free shape reader (<i>β</i>&nbsp;=&nbsp;0). Strong zoom randomisation takes <i>β</i><sub>ID</sub> from <strong>+2.14 (no aug.) → +0.08</strong> while keeping <strong><i>R</i><sup>2</sup><sub>log<sub>10</sub></sub></strong> (variance explained in log<sub>10</sub> mass; 1.00 = analytical balance) at 0.956–0.970.</p>
           <div class="chips"><span class="chip">β = 3 volume</span><span class="chip">β = 2 area</span><span class="chip">β = 0 allometry</span></div>
         </div>
       </article>
@@ -238,19 +269,19 @@
       <div class="guide-grid">
         <div class="guide-item">
           <h4>log<sub>10</sub>MAE [dex] &amp; GMFE <span class="dir">lower ↓</span></h4>
-          <p>Average error in base-10 log mass. Convert to typical percentage/fold error via 10<sup>dex</sup>: <strong>0.060 dex ≈ ±15%</strong> (1.15×), 0.08 dex ≈ ±20%, 0.15 dex ≈ ±41%.</p>
+          <p><strong>Logarithmic Mean Absolute Error</strong> in base-10 decades (<strong>dex</strong>) and <strong>Geometric Mean Fold Error</strong> (10<sup>dex</sup>): <strong>0.060 dex ≈ 1.15× (±15%)</strong>, 0.08 dex ≈ ±20%, 0.15 dex ≈ ±41%.</p>
         </div>
         <div class="guide-item">
           <h4>MAPE &amp; MedAPE [%] <span class="dir">lower ↓</span></h4>
-          <p>Mean vs. median percentage error. On wild trails, a typical worker is off by just <strong>6.7% (MedAPE)</strong>, while occasional occluded frames lift the mean (MAPE) to <strong>13.9%</strong>.</p>
+          <p><strong>Mean</strong> vs. <strong>Median Absolute Percentage Error</strong>. On wild trails, a typical worker is off by just <strong>6.7% (MedAPE)</strong>, while occasional occluded frames lift the mean (<strong>MAPE</strong>) to <strong>13.9%</strong>.</p>
         </div>
         <div class="guide-item">
-          <h4><i>R</i><sup>2</sup><sub>log<sub>10</sub></sub> &amp; 5-class ACC <span class="dir">higher ↑</span></h4>
-          <p><i>R</i><sup>2</sup> = variance explained across the full size spectrum (1.00 = analytical balance; 0.87–0.96 = tight tracking). 5-class ACC = exact match to Wilson’s 5 caste bins.</p>
+          <h4><i>R</i><sup>2</sup><sub>log<sub>10</sub></sub>, ICC &amp; 5-class ACC <span class="dir">higher ↑</span></h4>
+          <p><strong><i>R</i><sup>2</sup></strong> = variance explained on log<sub>10</sub> mass (1.00 = balance match); <strong>ICC</strong> = Intraclass Correlation (within-ant frame repeatability); <strong>5-class ACC</strong> = exact match to Wilson’s 5 caste bins.</p>
         </div>
         <div class="guide-item">
           <h4><i>W</i><sub>1</sub>, KS &amp; Biomass err. <span class="dir">colony scale</span></h4>
-          <p>How well the predicted trail size–frequency curve matches ground truth: <i>W</i><sub>1</sub> = curve shift (dex); KS <i>p</i> &gt; 0.05 = statistically indistinguishable; Biomass = total foraging mass error (<strong>−3.9%</strong>).</p>
+          <p>Colony size–frequency recovery: <strong><i>W</i><sub>1</sub></strong> = Wasserstein-1 curve shift (dex); <strong>KS</strong> = Kolmogorov–Smirnov test (<i>p</i> &gt; 0.05 = indistinguishable); <strong>Biomass</strong> = total colony mass error (<strong>−3.9%</strong>).</p>
         </div>
         <div class="guide-item">
           <h4>Scale slope <i>β</i> <span class="dir">zoom probe</span></h4>
@@ -342,7 +373,7 @@
           <h4>5-class accuracy (higher is better)</h4>
         </div>
         <div class="hbar-group" id="parityMape">
-          <h4>MAPE (lower is better)</h4>
+          <h4>MAPE — Mean Absolute Percentage Error (lower is better)</h4>
         </div>
       </div>
     </div>

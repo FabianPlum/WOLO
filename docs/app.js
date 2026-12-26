@@ -103,8 +103,8 @@
   };
   var CLASS_RANGES = ['< 2.15 mg', '2.15–4.70 mg', '4.70–10.25 mg', '10.25–24.40 mg', '> 24.40 mg'];
   var SPEC_NOTES = {
-    id: 'Unseen individuals from the multi-camera recording rig (<em>MultiCamAnts</em>), one per 5-class mass bin. Positions on a log<sub>10</sub>-mass axis.',
-    testb: 'Zero-shot: wild foragers on a crowded trail (<em>Test-B</em>). Colony, camera and scene were never seen in training. Positions on a log<sub>10</sub>-mass axis.'
+    id: 'Unseen individuals from the multi-camera recording rig (<em>MultiCamAnts</em>), one per 5-class mass bin. Positions on a logarithmic (log<sub>10</sub>) mass axis.',
+    testb: 'Zero-shot out-of-distribution (OOD): wild foragers on a crowded trail (<em>Test-B</em>). Colony, camera and scene were never seen in training. Positions on a logarithmic (log<sub>10</sub>) mass axis.'
   };
 
   /* ----------------------------------------------------------------------
@@ -289,8 +289,18 @@
   // Column factory. dir: 'min' (lower is better), 'max', 'abs' (closest to 0), null (no highlight)
   function C(key, label, sub, get, fmt, dir, opts) {
     opts = opts || {};
-    return { key: key, label: label, sub: sub, get: get, fmt: fmt, dir: dir, bar: opts.bar, sortable: opts.sortable !== false, ci: opts.ci };
+    return { key: key, label: label, sub: sub, get: get, fmt: fmt, dir: dir, bar: opts.bar, sortable: opts.sortable !== false, ci: opts.ci, tip: opts.tip };
   }
+  var TIPS = {
+    dex: 'log₁₀MAE in decades (dex): base-10 log Mean Absolute Error. Convert via 10^dex: 0.060 dex ≈ ±15% (1.15×). Lower is better.',
+    mape: 'MAPE (Mean Absolute Percentage Error): average relative percentage error across ants. Lower is better.',
+    r2: 'R² on log₁₀ mass: fraction of body-mass variance explained across the 0.4–59 mg range (1.00 = analytical balance). Higher is better.',
+    icc: 'ICC (Intraclass Correlation Coefficient): frame-to-frame repeatability of predictions within the same walking ant (1.00 = perfectly steady). Higher is better.',
+    acc: '5-class ACC: exact match to E.O. Wilson’s 5 log-spaced worker caste mass bins. Higher is better.',
+    sd: 'Cross-fold SD (Standard Deviation in dex): spread across the 5 independently trained model folds. Lower means more reliable transfer.',
+    bio: 'Colony biomass error (%): relative difference between predicted and weighed total foraging biomass across all n = 153 wild workers. Closer to 0% is better.',
+    w1: 'W₁ (Wasserstein-1 distance in dex): average shift between predicted and ground-truth colony size–frequency distributions. Lower is better.'
+  };
   var dex = function (v) { return fx(v, 3); };
   var pct = function (v) { return v == null ? null : fx(v, 1) + '%'; };
   var r2 = function (v) { return fx(v, 3); };
@@ -303,29 +313,29 @@
       note: 'Headline overview across unseen ants (ID), unseen backgrounds (LOEO), and crowded wild trails (<em>Test-B</em>). Note the badges: our top wild-trail model (<strong>ConvNeXt-D3 photo_gray</strong>, 0.060 dex ≈ ±15%) uses <strong>Real only</strong>; <strong>ConvNeXt-D3 (+synth)</strong> mixes 35% <em>replicAnt</em> renders under standard augmentation.',
       ctrl: true, defaultSort: 'id', defaultDir: 1,
       cols: [
-        C('params', 'Params', '', function (r) { return parseFloat(r.params); }, function (v, r) { return r.params; }, null),
-        C('id', 'Unseen ID', 'log₁₀MAE [dex]', function (r) { return r.id.mae; }, dex, 'min', { ci: function (r) { return r.id.ci; } }),
-        C('idbar', 'Unseen ID · 95% CI', '0 → 0.30 dex', function (r) { return r.id.mae; }, null, null, { bar: function (r) { return dexBar(r.id.mae, r.id.ci && r.id.ci[0], r.id.ci && r.id.ci[1], famColor(r)); } }),
-        C('loeo', 'Unseen LOEO', 'log₁₀MAE [dex]', function (r) { return r.loeo.mae; }, dex, 'min'),
-        C('tb', 'Test-B', 'ensemble [dex]', function (r) { return r.ctrl ? r.tb.mae : r.id_tb.ens; }, dex, 'min'),
-        C('tbmape', 'Test-B', 'MAPE', function (r) { return r.ctrl ? r.tb.mape : r.id_tb.ens_mape; }, pct, 'min'),
-        C('tbacc', 'Test-B', '5-class ACC', function (r) { return r.ctrl ? null : r.id_tb.ens_acc5; }, pct, 'max')
+        C('params', 'Params', '', function (r) { return parseFloat(r.params); }, function (v, r) { return r.params; }, null, { tip: 'Trainable model parameters (millions).' }),
+        C('id', 'Unseen ID', 'log₁₀MAE [dex]', function (r) { return r.id.mae; }, dex, 'min', { ci: function (r) { return r.id.ci; }, tip: 'In-distribution (unseen ants, known substrates) — ' + TIPS.dex }),
+        C('idbar', 'Unseen ID · 95% CI', '0 → 0.30 dex', function (r) { return r.id.mae; }, null, null, { bar: function (r) { return dexBar(r.id.mae, r.id.ci && r.id.ci[0], r.id.ci && r.id.ci[1], famColor(r)); }, tip: '95% bootstrap confidence interval of Unseen ID log₁₀MAE (dex).' }),
+        C('loeo', 'Unseen LOEO', 'log₁₀MAE [dex]', function (r) { return r.loeo.mae; }, dex, 'min', { tip: 'Leave-One-Environment-Out (unseen background substrate) — ' + TIPS.dex }),
+        C('tb', 'Test-B', 'ensemble [dex]', function (r) { return r.ctrl ? r.tb.mae : r.id_tb.ens; }, dex, 'min', { tip: 'Zero-shot wild foraging trail (Test-B) 5-fold ensemble — ' + TIPS.dex }),
+        C('tbmape', 'Test-B', 'MAPE', function (r) { return r.ctrl ? r.tb.mape : r.id_tb.ens_mape; }, pct, 'min', { tip: 'Zero-shot wild trail — ' + TIPS.mape }),
+        C('tbacc', 'Test-B', '5-class ACC', function (r) { return r.ctrl ? null : r.id_tb.ens_acc5; }, pct, 'max', { tip: 'Zero-shot wild trail — ' + TIPS.acc })
       ],
       foot: 'Primary models report full 5-fold pooled metrics. Italic rows tagged <span class="f0">f0</span> are Fold-0 reference controls: a single ID fold, LOEO on <em>dry leaves</em>, and a single-model <em>Test-B</em> value. ★ marks the best primary model per column.'
     },
     inrig: {
-      note: 'In-rig generalisation to <strong>unseen individuals</strong> (ID 5-fold) and <strong>unseen substrates</strong> (leave-one-environment-out). Pooled out-of-fold over all n = 100 workers, ant-median, with 95% bootstrap CIs.',
+      note: 'In-rig generalisation to <strong>unseen individuals</strong> (in-distribution ID 5-fold) and <strong>unseen substrates</strong> (leave-one-environment-out, LOEO). Pooled out-of-fold over all n = 100 workers, ant-median, with 95% bootstrap confidence intervals (CIs) and within-ant frame repeatability (ICC).',
       ctrl: true, defaultSort: 'id', defaultDir: 1,
       cols: [
-        C('idbar', 'Unseen ID', 'log₁₀MAE · 95% CI', function (r) { return r.id.mae; }, null, null, { bar: function (r) { return dexBar(r.id.mae, r.id.ci && r.id.ci[0], r.id.ci && r.id.ci[1], famColor(r)); } }),
-        C('id', 'ID', 'log₁₀MAE [dex]', function (r) { return r.id.mae; }, dex, 'min', { ci: function (r) { return r.id.ci; } }),
-        C('idmape', 'ID', 'MAPE', function (r) { return r.id.mape; }, pct, 'min'),
-        C('idr2', 'ID', 'R²log₁₀', function (r) { return r.id.r2; }, r2, 'max'),
-        C('idicc', 'ID', 'ICC log₁₀', function (r) { return r.ctrl ? null : r.id.icc; }, r2, 'max'),
-        C('loeobar', 'Unseen LOEO', 'log₁₀MAE · 95% CI', function (r) { return r.loeo.mae; }, null, null, { bar: function (r) { return dexBar(r.loeo.mae, r.loeo.ci && r.loeo.ci[0], r.loeo.ci && r.loeo.ci[1], famColor(r)); } }),
-        C('loeo', 'LOEO', 'log₁₀MAE [dex]', function (r) { return r.loeo.mae; }, dex, 'min', { ci: function (r) { return r.loeo.ci; } }),
-        C('loeomape', 'LOEO', 'MAPE', function (r) { return r.loeo.mape; }, pct, 'min'),
-        C('loeor2', 'LOEO', 'R²log₁₀', function (r) { return r.loeo.r2; }, r2, 'max')
+        C('idbar', 'Unseen ID', 'log₁₀MAE · 95% CI', function (r) { return r.id.mae; }, null, null, { bar: function (r) { return dexBar(r.id.mae, r.id.ci && r.id.ci[0], r.id.ci && r.id.ci[1], famColor(r)); }, tip: 'Unseen ID 95% bootstrap CI — ' + TIPS.dex }),
+        C('id', 'ID', 'log₁₀MAE [dex]', function (r) { return r.id.mae; }, dex, 'min', { ci: function (r) { return r.id.ci; }, tip: TIPS.dex }),
+        C('idmape', 'ID', 'MAPE', function (r) { return r.id.mape; }, pct, 'min', { tip: TIPS.mape }),
+        C('idr2', 'ID', 'R²log₁₀', function (r) { return r.id.r2; }, r2, 'max', { tip: TIPS.r2 }),
+        C('idicc', 'ID', 'ICC log₁₀', function (r) { return r.ctrl ? null : r.id.icc; }, r2, 'max', { tip: TIPS.icc }),
+        C('loeobar', 'Unseen LOEO', 'log₁₀MAE · 95% CI', function (r) { return r.loeo.mae; }, null, null, { bar: function (r) { return dexBar(r.loeo.mae, r.loeo.ci && r.loeo.ci[0], r.loeo.ci && r.loeo.ci[1], famColor(r)); }, tip: 'Unseen substrate (LOEO) 95% bootstrap CI — ' + TIPS.dex }),
+        C('loeo', 'LOEO', 'log₁₀MAE [dex]', function (r) { return r.loeo.mae; }, dex, 'min', { ci: function (r) { return r.loeo.ci; }, tip: TIPS.dex }),
+        C('loeomape', 'LOEO', 'MAPE', function (r) { return r.loeo.mape; }, pct, 'min', { tip: TIPS.mape }),
+        C('loeor2', 'LOEO', 'R²log₁₀', function (r) { return r.loeo.r2; }, r2, 'max', { tip: TIPS.r2 })
       ],
       foot: 'ICC = Shrout–Fleiss intraclass correlation of per-frame log<sub>10</sub> predictions within each worker (5-fold mean). The Scratch-CNN degrades sharply on unseen substrates, and replacing its flatten bottleneck with global average pooling (Scratch-CNN (GAP)) raises unseen-ID error 2.6×.'
     },
@@ -334,15 +344,15 @@
       ctrl: true, trainToggle: true, defaultSort: 'ens', defaultDir: 1,
       cols: [
         C('bar', 'Per-fold', 'mean ± SD · 0 → 0.30 dex', function (r) { var t = tbOf(r, state.loeo); return t ? t.mean : r.tb.mae; }, null, null,
-          { bar: function (r) { var t = tbOf(r, state.loeo); return t ? dexBar(t.mean, t.mean - t.sd, t.mean + t.sd, famColor(r)) : dexBar(r.tb.mae, null, null, famColor(r)); } }),
-        C('mean', 'Per-fold', 'mean [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.mean : r.tb.mae; }, dex, 'min'),
-        C('sd', 'Cross-fold', 'SD [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.sd : null; }, dex, 'min'),
-        C('ens', 'Ensemble', 'log₁₀MAE [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens : null; }, dex, 'min'),
-        C('mape', 'Ensemble', 'MAPE', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens_mape : r.tb.mape; }, pct, 'min'),
-        C('r2', 'Ensemble', 'R²log₁₀', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens_r2 : r.tb.r2; }, r2, 'max'),
-        C('acc', 'Ensemble', '5-class ACC', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens_acc5 : null; }, pct, 'max'),
-        C('bio', 'Colony', 'biomass error', function (r) { var t = tbOf(r, state.loeo); return t ? t.biomass : null; }, signedPct, 'abs'),
-        C('w1', 'Colony', 'W₁ [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.w1 : null; }, dex, 'min')
+          { bar: function (r) { var t = tbOf(r, state.loeo); return t ? dexBar(t.mean, t.mean - t.sd, t.mean + t.sd, famColor(r)) : dexBar(r.tb.mae, null, null, famColor(r)); }, tip: 'Per-fold mean ± standard deviation (dex) on Test-B.' }),
+        C('mean', 'Per-fold', 'mean [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.mean : r.tb.mae; }, dex, 'min', { tip: 'Mean single-fold Test-B error — ' + TIPS.dex }),
+        C('sd', 'Cross-fold', 'SD [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.sd : null; }, dex, 'min', { tip: TIPS.sd }),
+        C('ens', 'Ensemble', 'log₁₀MAE [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens : null; }, dex, 'min', { tip: '5-fold ensemble Test-B error — ' + TIPS.dex }),
+        C('mape', 'Ensemble', 'MAPE', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens_mape : r.tb.mape; }, pct, 'min', { tip: TIPS.mape }),
+        C('r2', 'Ensemble', 'R²log₁₀', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens_r2 : r.tb.r2; }, r2, 'max', { tip: TIPS.r2 }),
+        C('acc', 'Ensemble', '5-class ACC', function (r) { var t = tbOf(r, state.loeo); return t ? t.ens_acc5 : null; }, pct, 'max', { tip: TIPS.acc }),
+        C('bio', 'Colony', 'biomass error', function (r) { var t = tbOf(r, state.loeo); return t ? t.biomass : null; }, signedPct, 'abs', { tip: TIPS.bio }),
+        C('w1', 'Colony', 'W₁ [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.w1 : null; }, dex, 'min', { tip: TIPS.w1 })
       ],
       foot: 'With full real multi-substrate training (ID folds), real-only ConvNeXt-D3 (<span class="mono">photo_gray</span>) leads at 0.060 dex (≈ ±15% fold error; 13.9% MAPE, 6.7% median error, −3.9% colony biomass, W<sub>1</sub> = 0.032 dex, KS p = 0.64). Toggle <strong>Show LOEO-trained ensembles</strong> above to see where synthetic data shine: when a training substrate is missing, <strong>ConvNeXt-D3 (+synth)</strong> beats every other LOEO model on wild trails (0.065 dex, 14.4% MAPE, −6.9% biomass, p = 0.033).'
     },
@@ -351,12 +361,12 @@
       ctrl: false, humans: true, defaultSort: 'mix', defaultDir: -1,
       cols: [
         C('mixbar', 'Survey-mix ACC', '0 → 100%', function (r) { return r.human ? r.acc : r.single.mix; }, null, null,
-          { bar: function (r) { return r.human ? pctBar(r.acc, r.acc_sd, famColor(r)) : pctBar(r.single.mix, null, famColor(r)); } }),
-        C('mix', 'Survey mix', '5-class ACC', function (r) { return r.human ? r.acc : r.single.mix; }, pct, 'max'),
-        C('mmape', 'Survey mix', 'MAPE', function (r) { return r.human ? r.mape : r.single.mape_mix; }, pct, 'min'),
-        C('sid', 'Unseen ID', '1-frame ACC', function (r) { return r.human ? null : r.single.id; }, pct, 'max'),
-        C('stb', 'Test-B', '1-frame ACC', function (r) { return r.human ? null : r.single.tb; }, pct, 'max'),
-        C('sta', 'Test-A', '1-frame ACC', function (r) { return r.human ? null : r.single.ta; }, pct, 'max')
+          { bar: function (r) { return r.human ? pctBar(r.acc, r.acc_sd, famColor(r)) : pctBar(r.single.mix, null, famColor(r)); }, tip: 'Single-frame 5-class caste accuracy across the 30-image human survey mix.' }),
+        C('mix', 'Survey mix', '5-class ACC', function (r) { return r.human ? r.acc : r.single.mix; }, pct, 'max', { tip: TIPS.acc }),
+        C('mmape', 'Survey mix', 'MAPE', function (r) { return r.human ? r.mape : r.single.mape_mix; }, pct, 'min', { tip: TIPS.mape }),
+        C('sid', 'Unseen ID', '1-frame ACC', function (r) { return r.human ? null : r.single.id; }, pct, 'max', { tip: 'Single-frame 5-class accuracy on MultiCamAnts unseen individuals.' }),
+        C('stb', 'Test-B', '1-frame ACC', function (r) { return r.human ? null : r.single.tb; }, pct, 'max', { tip: 'Single-frame 5-class accuracy on wild foraging trail (Test-B).' }),
+        C('sta', 'Test-A', '1-frame ACC', function (r) { return r.human ? null : r.single.ta; }, pct, 'max', { tip: 'Single-frame 5-class accuracy on monochrome Petri-dish imagery (Test-A).' })
       ],
       foot: '5-class edges [0, 2.15, 4.70, 10.25, 24.40, ∞) mg are exactly those used in the human survey. Human rows show survey totals; the whisker on “All humans” is ± 1 SD across participants. On a single raw frame, ConvNeXt-D3 (<span class="mono">photo_gray</span>) scores +20.1 pp above experts and +25.6 pp above all humans.'
     }
@@ -400,19 +410,21 @@
         : cand.reduce(function (p, q) { return Math.abs(q) < Math.abs(p) ? q : p; });
     });
 
-    function th(key, label, sub, sortable, extra) {
+    function th(key, label, sub, sortable, tip) {
       var aria = state.sort === key ? (state.dir === 1 ? 'ascending' : 'descending') : 'none';
       var arr = state.sort === key ? (state.dir === 1 ? '▲' : '▼') : '↕';
-      return '<th scope="col"' + (sortable ? ' class="sortable" tabindex="0" data-sort="' + key + '" aria-sort="' + aria + '"' : '') + (extra || '') + '>' +
+      var tAttr = tip ? ' title="' + esc(tip) + '"' : '';
+      return '<th scope="col"' + (sortable ? ' class="sortable" tabindex="0" data-sort="' + key + '" aria-sort="' + aria + '"' : '') + tAttr + '>' +
         esc(label) + (sortable ? '<span class="arr" aria-hidden="true">' + arr + '</span>' : '') + (sub ? '<span class="h-sub">' + sub + '</span>' : '') + '</th>';
     }
-    var h = '<tr>' + th('name', 'Model', 'backbone · pretraining', true);
+    var h = '<tr>' + th('name', 'Model', 'backbone · pretraining', true, 'Backbone architecture, pretraining recipe, and training data tag (Real only vs. Real+synth).');
     v.cols.forEach(function (c) {
+      var tAttr = c.tip ? ' title="' + esc(c.tip) + '"' : '';
       if (c.bar) {
-        h += '<th scope="col" class="bar-cell' + (c.sortable ? ' sortable" tabindex="0" data-sort="' + c.key + '" aria-sort="' + (state.sort === c.key ? (state.dir === 1 ? 'ascending' : 'descending') : 'none') : '') + '">' +
+        h += '<th scope="col" class="bar-cell' + (c.sortable ? ' sortable" tabindex="0" data-sort="' + c.key + '" aria-sort="' + (state.sort === c.key ? (state.dir === 1 ? 'ascending' : 'descending') : 'none') + '"' : '"') + tAttr + '>' +
           esc(c.label) + '<span class="arr" aria-hidden="true">' + (state.sort === c.key ? (state.dir === 1 ? '▲' : '▼') : '↕') + '</span>' +
           '<span class="ebar-scale"><span>0</span><span>' + (c.sub || '') + '</span></span></th>';
-      } else h += th(c.key, c.label, c.sub, c.sortable);
+      } else h += th(c.key, c.label, c.sub, c.sortable, c.tip);
     });
     thead.innerHTML = h + '</tr>';
 
