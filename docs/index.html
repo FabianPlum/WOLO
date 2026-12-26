@@ -11,7 +11,7 @@
   <meta property="og:site_name" content="WOLO">
   <meta property="og:url" content="https://fabianplum.github.io/WOLO/">
   <meta property="og:title" content="WOLO: Wilson Only Looks Once">
-  <meta property="og:description" content="Estimating leaf-cutter ant body mass from reference-free images using deep neural networks. Zero-shot 0.060 dex (≈ ±15% error) on unseen wild foraging trails; −3.9% colony biomass error; +20.1 percentage points over human experts.">
+  <meta property="og:description" content="Estimating leaf-cutter ant body mass from reference-free images using deep neural networks. Zero-shot 13.9% MAPE (6.7% median, 0.060 dex) on unseen wild foraging trails; −3.9% colony biomass error; +20.1 percentage points over human experts.">
   <meta property="og:image" content="https://fabianplum.github.io/WOLO/assets/wolo_social_thumbnail.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -19,9 +19,9 @@
   <meta property="og:image:alt" content="WOLO (Wilson Only Looks Once): reference-free ant body mass from a single image, featuring a single-colony Atta vollenweideri worker lineup from 1 mg to 50 mg.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="WOLO: Wilson Only Looks Once">
-  <meta name="twitter:description" content="Reference-free ant body mass estimation: 0.060 dex (≈ ±15%) zero-shot on wild trails, −3.9% colony biomass error, +20.1 pp over human experts.">
+  <meta name="twitter:description" content="Reference-free ant body mass estimation: 13.9% MAPE (6.7% median) zero-shot on wild trails, −3.9% colony biomass error, +20.1 pp over human experts.">
   <meta name="twitter:image" content="https://fabianplum.github.io/WOLO/assets/wolo_social_thumbnail.png">
-  <meta name="twitter:image:alt" content="WOLO: single-colony Atta vollenweideri 1–50 mg scale lineup and headline metrics.">
+  <meta name="twitter:image:alt" content="WOLO: single-colony Atta vollenweideri 1–50 mg scale lineup.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3A68'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,11 +160,11 @@
     <div class="metric-grid">
       <article class="metric reveal" style="--c: var(--teal)">
         <div class="m-label">Zero-shot wild trail</div>
-        <div class="m-value">0.060<span class="unit">dex</span></div>
-        <div class="m-sub">≈ ±15% fold · 6.7% MedAPE · 13.9% MAPE</div>
+        <div class="m-value">13.9<span class="unit">% MAPE</span></div>
+        <div class="m-sub">6.7% MedAPE · 0.060 dex (≈ ±15% fold)</div>
         <div class="m-defs">
-          <p><strong>dex</strong> (base-10 log error, log<sub>10</sub>MAE): 10<sup>0.060</sup> ≈ 1.15× average miss — fair across 1–50&nbsp;mg workers.</p>
-          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) on an unseen out-of-distribution (<strong>OOD</strong>) trail (<em>Test-B</em>, <i>n</i>&nbsp;=&nbsp;153, <strong>Real-only</strong> ConvNeXt-D3 <span class="mono">photo_gray</span>).</p>
+          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean across <i>n</i>&nbsp;=&nbsp;153 unseen wild workers, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) on an out-of-distribution (<strong>OOD</strong>) trail (<em>Test-B</em>, <strong>Real-only</strong> ConvNeXt-D3 <span class="mono">photo_gray</span>).</p>
+          <p><strong>dex</strong> (base-10 log error, log<sub>10</sub>MAE): 0.060&nbsp;dex (10<sup>0.060</sup> ≈ 1.15× miss) — scale-fair across 1–50&nbsp;mg workers.</p>
         </div>
       </article>
       <article class="metric reveal" style="--c: var(--emerald)">
