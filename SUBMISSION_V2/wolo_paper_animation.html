@@ -156,7 +156,7 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 
 <section class="w-scene" aria-label="Backbones and loss">
 <div class="s-head"><div><div class="s-kick">03 · Backbones &amp; log₁₀-Huber</div><h2>Eight backbones, one scale-symmetric objective</h2></div>
-<p class="s-lede">Mass is regressed in log₁₀ space with a Huber loss (<b>δ = 0.08 dex ≈ ±20 %</b>; <b>0.06 dex ≈ ±15 %</b>), so a 15 % miss costs the same for a 1 mg minim as a 50 mg major. Best foraging-arena weights (<b>ConvNeXt-D3 photo_gray</b>) use <b>real footage only</b>; <b>+replicAnt</b> synthetic data shine when substrates or sizes are missing.</p></div>
+<p class="s-lede">Mass is regressed in log₁₀ space with a Huber loss (<b>δ = 0.08 dex ≈ ±20 %</b>; <b>0.06 dex ≈ ±15 %</b>), so a 15 % miss costs the same for a 1 mg minim as a 50 mg major. Best foraging-arena weights (<b>ConvNeXt-D3 photo_gray</b> — trained with random lighting/white-balance jitter, 15 % greyscale &amp; mild blur so predictions ignore camera colour casts) use <b>real footage only</b>; <b>+replicAnt</b> synthetic data shine when substrates or sizes are missing.</p></div>
 <div class="s-body g3">
 <figure class="pn"><figcaption>Data flow <span>4 backbone families</span></figcaption><svg id="w-s3d" viewBox="0 0 224 250" role="img" aria-label="Architecture data flow"></svg></figure>
 <figure class="pn"><figcaption>Loss vs. prediction ratio</figcaption><div class="seg" id="w-s3m"><button>1 mg minim</button><button>50 mg major</button></div><svg id="w-s3l" viewBox="0 0 224 204" role="img" aria-label="Loss curves"></svg></figure>
@@ -395,13 +395,13 @@ var pS=E('path',{d:path(BS),style:'fill:none;stroke:var(--coral);stroke-width:2.
 var nd=E('line',{y1:Y1+30,y2:Y0,style:'stroke:var(--wfg);stroke-opacity:.5;stroke-width:1'},C),dS=E('circle',{r:4.5,style:'fill:var(--coral);stroke:var(--wcard);stroke-width:1.5'},C),dG=E('circle',{r:4.5,style:'fill:var(--em);stroke:var(--wcard);stroke-width:1.5'},C);
 var tS=E('text',{'font-size':10,'font-weight':700,style:'fill:var(--coral);paint-order:stroke;stroke:var(--wcard);stroke-width:3px','class':'tn'},C,''),tG=E('text',{'font-size':10,'font-weight':700,style:'fill:var(--em);paint-order:stroke;stroke:var(--wcard);stroke-width:3px','class':'tn'},C,'');
 /* folds */
-var F=$('#w-s4f'),xf=lin(.04,.25,18,208),STD=[.071,.093,.233,.071,.121],PG=[.067,.078,.062,.065,.078],RY=[60,132];
-[['standard aug.','0.118 ± 0.068',RY[0],'var(--coral)'],['photo_gray aug.','0.070 ± 0.008',RY[1],'var(--em)']].forEach(function(r){E('text',{x:18,y:r[2]-22,'font-size':10,'font-weight':700,style:'fill:'+r[3]},F,r[0]);E('text',{x:208,y:r[2]-22,'text-anchor':'end','font-size':10,'font-weight':700,'class':'tn'},F,r[1]);E('line',{x1:18,x2:208,y1:r[2],y2:r[2],'class':'gr'},F)});
+var F=$('#w-s4f'),xf=lin(.04,.25,18,208),STD=[.071,.093,.233,.071,.121],PG=[.067,.078,.062,.065,.078],RY=[56,132];
+[['standard aug.','flips, 360° rot, mild brightness','0.118 ± 0.068',RY[0],'var(--coral)'],['photo_gray aug.','+ colour/gamma jitter, 15% greyscale, blur','0.070 ± 0.008',RY[1],'var(--em)']].forEach(function(r){E('text',{x:18,y:r[3]-27,'font-size':10,'font-weight':700,style:'fill:'+r[4]},F,r[0]);E('text',{x:18,y:r[3]-15,'font-size':7.8,'class':'m'},F,r[1]);E('text',{x:208,y:r[3]-27,'text-anchor':'end','font-size':10,'font-weight':700,'class':'tn'},F,r[2]);E('line',{x1:18,x2:208,y1:r[3],y2:r[3],'class':'gr'},F)});
 var sd0=E('line',{x1:xf(.118-.068),x2:xf(.118+.068),y1:RY[0],y2:RY[0],style:'stroke:var(--coral);stroke-opacity:.28;stroke-width:10;stroke-linecap:round'},F);
 var sd1=E('line',{x1:xf(.070),x2:xf(.070),y1:RY[1],y2:RY[1],style:'stroke:var(--em);stroke-opacity:.3;stroke-width:10;stroke-linecap:round'},F);
 var gh=STD.map(function(v,i){return E('circle',{cx:xf(v),cy:RY[0]+(i-2)*2.5,r:4.5,style:'fill:var(--coral);opacity:.9'},F)});
 var mv=STD.map(function(v,i){return E('circle',{cx:xf(v),cy:RY[0],r:4.5,style:'fill:var(--em)',opacity:0},F)});
-E('text',{x:xf(.233)+5,y:RY[0]-8,'text-anchor':'end','font-size':8.5,style:'fill:var(--coral)'},F,'fold 2: −0.213 dex colour bias');
+E('text',{x:xf(.233)+5,y:RY[0]+18,'text-anchor':'end','font-size':8.3,style:'fill:var(--coral)'},F,'fold 2: −0.213 dex colour bias');
 var big=E('text',{x:113,y:166,'text-anchor':'middle','font-size':13,'font-weight':800,style:'fill:var(--em)',opacity:0},F,'8.7× lower cross-fold SD');
 [.05,.1,.15,.2,.25].forEach(function(v){E('text',{x:xf(v),y:186,'text-anchor':'middle','font-size':9,'class':'m'},F,v.toFixed(2))});E('line',{x1:18,x2:208,y1:176,y2:176,'class':'ax'},F);
 E('text',{x:113,y:200,'text-anchor':'middle','font-size':9,'class':'m'},F,'per-fold Test-B log₁₀MAE (dex) · no ID/LOEO cost');

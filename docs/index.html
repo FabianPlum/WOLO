@@ -163,7 +163,7 @@
         <div class="m-value">13.9<span class="unit">% MAPE</span></div>
         <div class="m-sub">6.7% MedAPE · 0.060 dex (≈ ±15% fold)</div>
         <div class="m-defs">
-          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean across <i>n</i>&nbsp;=&nbsp;153 unseen foragers, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) in a dense top-down lab foraging arena (out-of-distribution <strong>OOD</strong> <em>Test-B</em>, <strong>Real-only</strong> ConvNeXt-D3 <span class="mono">photo_gray</span>).</p>
+          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean across <i>n</i>&nbsp;=&nbsp;153 unseen foragers, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) in a dense top-down lab foraging arena (out-of-distribution <strong>OOD</strong> <em>Test-B</em>, <strong>Real-only</strong> ConvNeXt-D3 trained with <span class="mono">photo_gray</span>: random lighting, white-balance, 15% greyscale &amp; mild blur jitter so predictions ignore camera colour casts).</p>
           <p><strong>dex</strong> (base-10 log error, log<sub>10</sub>MAE): 0.060&nbsp;dex (10<sup>0.060</sup> ≈ 1.15× miss) — scale-fair across 1–50&nbsp;mg workers.</p>
         </div>
       </article>
@@ -191,7 +191,7 @@
         <div class="m-sub">≈ 0.67 s at 30 fps → 94% of full-track gain</div>
         <div class="m-defs">
           <p>Taking a brief per-ant <strong>track median</strong> averages out motion blur and leaf occlusion without long tracking.</p>
-          <p>Photometric + greyscale augmentation (<span class="mono">photo_gray</span>) cuts cross-fold <strong>SD</strong> (standard deviation across the 5 training folds) by <strong>8.7×</strong>.</p>
+          <p><span class="mono">photo_gray</span> training jitter (lighting, white-balance, 15% greyscale &amp; blur) prevents folds latching onto lab colour casts, cutting cross-fold <strong>SD</strong> (standard deviation across the 5 folds) by <strong>8.7×</strong>.</p>
         </div>
       </article>
     </div>
@@ -228,7 +228,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 17c3-.2 4.5-9 8-9s5 8.8 8 9"/><path d="M12 4v4"/></svg></div>
         <div>
           <h3>Scale-symmetric log<sub>10</sub>-Huber &amp; <span class="mono">photo_gray</span> transfer</h3>
-          <p>A Huber loss in log<sub>10</sub>-mass space (transition threshold δ&nbsp;=&nbsp;0.08&nbsp;dex ≈ ±20%) beats linear <strong>Mean Squared Error (MSE)</strong>, direct <strong>MAPE</strong>, and <strong>64-bin Histogram Loss with Gaussian targets (HL-Gauss)</strong>. Eight backbones, six objectives, and 136 trained models in total. Photometric and greyscale jitter (<span class="mono">photo_gray</span>) costs nothing measurable in-rig and stabilises zero-shot trail transfer.</p>
+          <p>A Huber loss in log<sub>10</sub>-mass space (transition threshold δ&nbsp;=&nbsp;0.08&nbsp;dex ≈ ±20%) beats linear <strong>Mean Squared Error (MSE)</strong>, direct <strong>MAPE</strong>, and <strong>64-bin Histogram Loss with Gaussian targets (HL-Gauss)</strong>. Eight backbones, six objectives, and 136 trained models in total. Adding <span class="mono">photo_gray</span> augmentation during training (per-channel white-balance, brightness/contrast/gamma jitter, 15% greyscale conversion, and 20% mild blur) prevents overfitting to a lab camera’s colour cast, costs nothing measurable in-rig, and stabilises zero-shot arena transfer.</p>
           <div class="chips"><span class="chip">8 backbones</span><span class="chip">6 objectives</span><span class="chip">136 models</span></div>
         </div>
       </article>
@@ -419,7 +419,7 @@
           <div class="wf-spec">
             <small>Training Style &amp; Data</small>
             <strong>log<sub>10</sub>-Huber + <span class="mono">photo_gray</span></strong>
-            <span>Real footage only (no synth needed)</span>
+            <span>Real footage only · lighting/greyscale/blur jitter</span>
           </div>
           <div class="wf-spec">
             <small>Offline Batch Mode</small>

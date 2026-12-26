@@ -27,7 +27,7 @@
      "single":{"id":76.65,"tb":67.84,"ta":49.9,"mix":64.8,"mape_mix":41.66},
      "loeo":{"mae":0.069,"ci":[0.0549,0.0859],"mape":18.83,"r2":0.9607,"icc":0.8406},
      "loeo_tb":{"mean":0.1296,"sd":0.0797,"ens":0.115,"ens_mape":23.04,"ens_r2":0.7664,"ens_acc5":77.1,"biomass":-21.71,"w1":0.0966}},
-    {"name":"ConvNeXt-D3 (photo_gray)","desc":"ConvNeXt-Tiny · DINOv3 · photo_gray (recommended)","data":"real","family":"Self-supervised","params":"27.8M","hero":true,
+    {"name":"ConvNeXt-D3 (photo_gray)","desc":"ConvNeXt-Tiny · DINOv3 · lighting/greyscale/blur aug. (recommended)","data":"real","family":"Self-supervised","params":"27.8M","hero":true,
      "id":{"mae":0.0843,"ci":[0.0681,0.104],"mape":21.7,"r2":0.944,"icc":0.8741,"acc5":83.0},
      "id_tb":{"mean":0.0699,"sd":0.0078,"ens":0.0597,"ens_mape":13.91,"ens_r2":0.8696,"ens_acc5":88.9,"biomass":-3.94,"w1":0.0321},
      "single":{"id":73.4,"tb":76.48,"ta":46.21,"mix":65.36,"mape_mix":43.21},
@@ -310,7 +310,7 @@
 
   var VIEWS = {
     all: {
-      note: 'Headline overview across unseen ants (ID), unseen backgrounds (LOEO), and a dense top-down lab foraging arena (<em>Test-B</em>). Note the badges: our top foraging-arena model (<strong>ConvNeXt-D3 photo_gray</strong>, 0.060 dex ≈ ±15%) uses <strong>Real only</strong>; <strong>ConvNeXt-D3 (+synth)</strong> mixes 35% <em>replicAnt</em> renders under standard augmentation.',
+      note: 'Headline overview across unseen ants (ID), unseen backgrounds (LOEO), and a dense top-down lab foraging arena (<em>Test-B</em>). Note the badges: our top foraging-arena model (<strong>ConvNeXt-D3 photo_gray</strong> — trained with lighting, white-balance, 15% greyscale &amp; mild blur jitter — 13.9% MAPE / 0.060 dex) uses <strong>Real only</strong>; <strong>ConvNeXt-D3 (+synth)</strong> mixes 35% <em>replicAnt</em> renders under standard augmentation.',
       ctrl: true, defaultSort: 'id', defaultDir: 1,
       cols: [
         C('params', 'Params', '', function (r) { return parseFloat(r.params); }, function (v, r) { return r.params; }, null, { tip: 'Trainable model parameters (millions).' }),
