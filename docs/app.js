@@ -104,7 +104,7 @@
   var CLASS_RANGES = ['< 2.15 mg', '2.15–4.70 mg', '4.70–10.25 mg', '10.25–24.40 mg', '> 24.40 mg'];
   var SPEC_NOTES = {
     id: 'Unseen individuals from the multi-camera recording rig (<em>MultiCamAnts</em>), one per 5-class mass bin. Positions on a logarithmic (log<sub>10</sub>) mass axis.',
-    testb: 'Zero-shot out-of-distribution (OOD): wild foragers on a crowded trail (<em>Test-B</em>). Colony, camera and scene were never seen in training. Positions on a logarithmic (log<sub>10</sub>) mass axis.'
+    testb: 'Zero-shot out-of-distribution (OOD): foragers in a dense top-down laboratory foraging arena (<em>Test-B</em>). Colony, camera and scene were never seen in training. Positions on a logarithmic (log<sub>10</sub>) mass axis.'
   };
 
   /* ----------------------------------------------------------------------
@@ -298,7 +298,7 @@
     icc: 'ICC (Intraclass Correlation Coefficient): frame-to-frame repeatability of predictions within the same walking ant (1.00 = perfectly steady). Higher is better.',
     acc: '5-class ACC: exact match to E.O. Wilson’s 5 log-spaced worker caste mass bins. Higher is better.',
     sd: 'Cross-fold SD (Standard Deviation in dex): spread across the 5 independently trained model folds. Lower means more reliable transfer.',
-    bio: 'Colony biomass error (%): relative difference between predicted and weighed total foraging biomass across all n = 153 wild workers. Closer to 0% is better.',
+    bio: 'Colony biomass error (%): relative difference between predicted and weighed total foraging biomass across all n = 153 arena foragers. Closer to 0% is better.',
     w1: 'W₁ (Wasserstein-1 distance in dex): average shift between predicted and ground-truth colony size–frequency distributions. Lower is better.'
   };
   var dex = function (v) { return fx(v, 3); };
@@ -310,16 +310,16 @@
 
   var VIEWS = {
     all: {
-      note: 'Headline overview across unseen ants (ID), unseen backgrounds (LOEO), and crowded wild trails (<em>Test-B</em>). Note the badges: our top wild-trail model (<strong>ConvNeXt-D3 photo_gray</strong>, 0.060 dex ≈ ±15%) uses <strong>Real only</strong>; <strong>ConvNeXt-D3 (+synth)</strong> mixes 35% <em>replicAnt</em> renders under standard augmentation.',
+      note: 'Headline overview across unseen ants (ID), unseen backgrounds (LOEO), and a dense top-down lab foraging arena (<em>Test-B</em>). Note the badges: our top foraging-arena model (<strong>ConvNeXt-D3 photo_gray</strong>, 0.060 dex ≈ ±15%) uses <strong>Real only</strong>; <strong>ConvNeXt-D3 (+synth)</strong> mixes 35% <em>replicAnt</em> renders under standard augmentation.',
       ctrl: true, defaultSort: 'id', defaultDir: 1,
       cols: [
         C('params', 'Params', '', function (r) { return parseFloat(r.params); }, function (v, r) { return r.params; }, null, { tip: 'Trainable model parameters (millions).' }),
         C('id', 'Unseen ID', 'log₁₀MAE [dex]', function (r) { return r.id.mae; }, dex, 'min', { ci: function (r) { return r.id.ci; }, tip: 'In-distribution (unseen ants, known substrates) — ' + TIPS.dex }),
         C('idbar', 'Unseen ID · 95% CI', '0 → 0.30 dex', function (r) { return r.id.mae; }, null, null, { bar: function (r) { return dexBar(r.id.mae, r.id.ci && r.id.ci[0], r.id.ci && r.id.ci[1], famColor(r)); }, tip: '95% bootstrap confidence interval of Unseen ID log₁₀MAE (dex).' }),
         C('loeo', 'Unseen LOEO', 'log₁₀MAE [dex]', function (r) { return r.loeo.mae; }, dex, 'min', { tip: 'Leave-One-Environment-Out (unseen background substrate) — ' + TIPS.dex }),
-        C('tb', 'Test-B', 'ensemble [dex]', function (r) { return r.ctrl ? r.tb.mae : r.id_tb.ens; }, dex, 'min', { tip: 'Zero-shot wild foraging trail (Test-B) 5-fold ensemble — ' + TIPS.dex }),
-        C('tbmape', 'Test-B', 'MAPE', function (r) { return r.ctrl ? r.tb.mape : r.id_tb.ens_mape; }, pct, 'min', { tip: 'Zero-shot wild trail — ' + TIPS.mape }),
-        C('tbacc', 'Test-B', '5-class ACC', function (r) { return r.ctrl ? null : r.id_tb.ens_acc5; }, pct, 'max', { tip: 'Zero-shot wild trail — ' + TIPS.acc })
+        C('tb', 'Test-B', 'ensemble [dex]', function (r) { return r.ctrl ? r.tb.mae : r.id_tb.ens; }, dex, 'min', { tip: 'Zero-shot dense lab foraging arena (Test-B) 5-fold ensemble — ' + TIPS.dex }),
+        C('tbmape', 'Test-B', 'MAPE', function (r) { return r.ctrl ? r.tb.mape : r.id_tb.ens_mape; }, pct, 'min', { tip: 'Zero-shot dense foraging arena (Test-B) — ' + TIPS.mape }),
+        C('tbacc', 'Test-B', '5-class ACC', function (r) { return r.ctrl ? null : r.id_tb.ens_acc5; }, pct, 'max', { tip: 'Zero-shot dense foraging arena (Test-B) — ' + TIPS.acc })
       ],
       foot: 'Primary models report full 5-fold pooled metrics. Italic rows tagged <span class="f0">f0</span> are Fold-0 reference controls: a single ID fold, LOEO on <em>dry leaves</em>, and a single-model <em>Test-B</em> value. ★ marks the best primary model per column.'
     },
@@ -340,7 +340,7 @@
       foot: 'ICC = Shrout–Fleiss intraclass correlation of per-frame log<sub>10</sub> predictions within each worker (5-fold mean). The Scratch-CNN degrades sharply on unseen substrates, and replacing its flatten bottleneck with global average pooling (Scratch-CNN (GAP)) raises unseen-ID error 2.6×.'
     },
     ood: {
-      note: '<strong>Zero-shot transfer</strong> to a crowded wild foraging trail (<em>Test-B</em>, n = 153; unseen colony, camera and scene). Per-fold mean ± SD shows how stable transfer is; the 5-fold ensemble shows deployment accuracy.',
+      note: '<strong>Zero-shot transfer</strong> to a dense top-down laboratory foraging arena (<em>Test-B</em>, n = 153; unseen colony, camera and scene). Per-fold mean ± SD shows how stable transfer is; the 5-fold ensemble shows deployment accuracy.',
       ctrl: true, trainToggle: true, defaultSort: 'ens', defaultDir: 1,
       cols: [
         C('bar', 'Per-fold', 'mean ± SD · 0 → 0.30 dex', function (r) { var t = tbOf(r, state.loeo); return t ? t.mean : r.tb.mae; }, null, null,
@@ -354,7 +354,7 @@
         C('bio', 'Colony', 'biomass error', function (r) { var t = tbOf(r, state.loeo); return t ? t.biomass : null; }, signedPct, 'abs', { tip: TIPS.bio }),
         C('w1', 'Colony', 'W₁ [dex]', function (r) { var t = tbOf(r, state.loeo); return t ? t.w1 : null; }, dex, 'min', { tip: TIPS.w1 })
       ],
-      foot: 'With full real multi-substrate training (ID folds), real-only ConvNeXt-D3 (<span class="mono">photo_gray</span>) leads at 0.060 dex (≈ ±15% fold error; 13.9% MAPE, 6.7% median error, −3.9% colony biomass, W<sub>1</sub> = 0.032 dex, KS p = 0.64). Toggle <strong>Show LOEO-trained ensembles</strong> above to see where synthetic data shine: when a training substrate is missing, <strong>ConvNeXt-D3 (+synth)</strong> beats every other LOEO model on wild trails (0.065 dex, 14.4% MAPE, −6.9% biomass, p = 0.033).'
+      foot: 'With full real multi-substrate training (ID folds), real-only ConvNeXt-D3 (<span class="mono">photo_gray</span>) leads at 0.060 dex (≈ ±15% fold error; 13.9% MAPE, 6.7% median error, −3.9% colony biomass, W<sub>1</sub> = 0.032 dex, KS p = 0.64). Toggle <strong>Show LOEO-trained ensembles</strong> above to see where synthetic data shine: when a training substrate is missing, <strong>ConvNeXt-D3 (+synth)</strong> beats every other LOEO model in the dense foraging arena (0.065 dex, 14.4% MAPE, −6.9% biomass, p = 0.033).'
     },
     human: {
       note: 'Every value here is from a <strong>strict single frame</strong>, because human participants saw only one image per trial. The survey mix weights unseen ID, <em>Test-B</em> and <em>Test-A</em> equally, matching the 30-image survey.',
@@ -365,7 +365,7 @@
         C('mix', 'Survey mix', '5-class ACC', function (r) { return r.human ? r.acc : r.single.mix; }, pct, 'max', { tip: TIPS.acc }),
         C('mmape', 'Survey mix', 'MAPE', function (r) { return r.human ? r.mape : r.single.mape_mix; }, pct, 'min', { tip: TIPS.mape }),
         C('sid', 'Unseen ID', '1-frame ACC', function (r) { return r.human ? null : r.single.id; }, pct, 'max', { tip: 'Single-frame 5-class accuracy on MultiCamAnts unseen individuals.' }),
-        C('stb', 'Test-B', '1-frame ACC', function (r) { return r.human ? null : r.single.tb; }, pct, 'max', { tip: 'Single-frame 5-class accuracy on wild foraging trail (Test-B).' }),
+        C('stb', 'Test-B', '1-frame ACC', function (r) { return r.human ? null : r.single.tb; }, pct, 'max', { tip: 'Single-frame 5-class accuracy in the dense foraging arena (Test-B).' }),
         C('sta', 'Test-A', '1-frame ACC', function (r) { return r.human ? null : r.single.ta; }, pct, 'max', { tip: 'Single-frame 5-class accuracy on monochrome Petri-dish imagery (Test-A).' })
       ],
       foot: '5-class edges [0, 2.15, 4.70, 10.25, 24.40, ∞) mg are exactly those used in the human survey. Human rows show survey totals; the whisker on “All humans” is ± 1 SD across participants. On a single raw frame, ConvNeXt-D3 (<span class="mono">photo_gray</span>) scores +20.1 pp above experts and +25.6 pp above all humans.'

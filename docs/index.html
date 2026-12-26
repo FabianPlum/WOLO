@@ -11,7 +11,7 @@
   <meta property="og:site_name" content="WOLO">
   <meta property="og:url" content="https://fabianplum.github.io/WOLO/">
   <meta property="og:title" content="WOLO: Wilson Only Looks Once">
-  <meta property="og:description" content="Estimating leaf-cutter ant body mass from reference-free images using deep neural networks. Zero-shot 13.9% MAPE (6.7% median, 0.060 dex) on unseen wild foraging trails; −3.9% colony biomass error; +20.1 percentage points over human experts.">
+  <meta property="og:description" content="Estimating leaf-cutter ant body mass from reference-free images using deep neural networks. Zero-shot 13.9% MAPE (6.7% median, 0.060 dex) on a dense top-down foraging arena; −3.9% colony biomass error; +20.1 percentage points over human experts.">
   <meta property="og:image" content="https://fabianplum.github.io/WOLO/assets/wolo_social_thumbnail.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="WOLO (Wilson Only Looks Once): reference-free ant body mass from a single image, featuring a single-colony Atta vollenweideri worker lineup from 1 mg to 50 mg.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="WOLO: Wilson Only Looks Once">
-  <meta name="twitter:description" content="Reference-free ant body mass estimation: 13.9% MAPE (6.7% median) zero-shot on wild trails, −3.9% colony biomass error, +20.1 pp over human experts.">
+  <meta name="twitter:description" content="Reference-free ant body mass estimation: 13.9% MAPE (6.7% median) zero-shot on a dense foraging arena, −3.9% colony biomass error, +20.1 pp over human experts.">
   <meta name="twitter:image" content="https://fabianplum.github.io/WOLO/assets/wolo_social_thumbnail.png">
   <meta name="twitter:image:alt" content="WOLO: single-colony Atta vollenweideri 1–50 mg scale lineup.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3A68'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
@@ -140,7 +140,7 @@
         <div class="spec-title" id="specTitle"><strong>Real <em>Atta vollenweideri</em> cutouts</strong> · 128×128 px reference-free crops, <span class="mono">1.2 mg → 36.8 mg</span></div>
         <div class="seg" role="group" aria-label="Choose specimen dataset">
           <button type="button" data-spec="id" aria-pressed="true">MultiCamAnts (lab)</button>
-          <button type="button" data-spec="testb" aria-pressed="false">Wild Trail (Test-B)</button>
+          <button type="button" data-spec="testb" aria-pressed="false">Foraging Arena (Test-B)</button>
         </div>
       </div>
       <div class="spec-grid" id="specGrid" aria-live="polite"></div>
@@ -159,11 +159,11 @@
   <div class="container">
     <div class="metric-grid">
       <article class="metric reveal" style="--c: var(--teal)">
-        <div class="m-label">Zero-shot wild trail</div>
+        <div class="m-label">Zero-shot foraging arena</div>
         <div class="m-value">13.9<span class="unit">% MAPE</span></div>
         <div class="m-sub">6.7% MedAPE · 0.060 dex (≈ ±15% fold)</div>
         <div class="m-defs">
-          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean across <i>n</i>&nbsp;=&nbsp;153 unseen wild workers, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) on an out-of-distribution (<strong>OOD</strong>) trail (<em>Test-B</em>, <strong>Real-only</strong> ConvNeXt-D3 <span class="mono">photo_gray</span>).</p>
+          <p><strong>MAPE / MedAPE</strong> (Mean / Median Absolute Percentage Error): 13.9% mean across <i>n</i>&nbsp;=&nbsp;153 unseen foragers, 6.7% typical worker; <strong>88.9% 5-class ACC</strong> (Wilson’s 5 caste bins) in a dense top-down lab foraging arena (out-of-distribution <strong>OOD</strong> <em>Test-B</em>, <strong>Real-only</strong> ConvNeXt-D3 <span class="mono">photo_gray</span>).</p>
           <p><strong>dex</strong> (base-10 log error, log<sub>10</sub>MAE): 0.060&nbsp;dex (10<sup>0.060</sup> ≈ 1.15× miss) — scale-fair across 1–50&nbsp;mg workers.</p>
         </div>
       </article>
@@ -172,7 +172,7 @@
         <div class="m-value">−3.9<span class="unit">%</span></div>
         <div class="m-sub">W<sub>1</sub> = 0.032 dex · KS = 0.085 (<i>p</i> = 0.64)</div>
         <div class="m-defs">
-          <p>Total foraging biomass error across all <i>n</i>&nbsp;=&nbsp;153 wild workers, recovering the colony’s size–frequency curve.</p>
+          <p>Total foraging biomass error across all <i>n</i>&nbsp;=&nbsp;153 arena foragers, recovering the colony’s size–frequency curve.</p>
           <p><strong><i>W</i><sub>1</sub></strong> (Wasserstein-1 distance): 0.032&nbsp;dex (≈ 7.6%) curve shift. <strong>KS</strong> (Kolmogorov–Smirnov test): <i>p</i>&nbsp;=&nbsp;0.64 (&gt;&nbsp;0.05 = statistically indistinguishable from balance ground truth).</p>
         </div>
       </article>
@@ -212,7 +212,7 @@
         <div class="contrib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
         <div>
           <h3>Datasets at scale</h3>
-          <p>Over 3.0M multi-camera real cutouts (<em>MultiCamAnts</em>: 100 weighed workers, 3 synchronised cameras, 5 substrates), 1.63M synthetic <em>replicAnt</em> renders from photogrammetric digital twins, and two zero-shot out-of-distribution (OOD) benchmarks: a crowded wild foraging trail (<em>Test-B</em>) and monochrome single-ant imagery (<em>Test-A</em>).</p>
+          <p>Over 3.0M multi-camera real cutouts (<em>MultiCamAnts</em>: 100 weighed workers, 3 synchronised cameras, 5 substrates), 1.63M synthetic <em>replicAnt</em> renders from photogrammetric digital twins, and two zero-shot out-of-distribution (OOD) benchmarks: a dense planar top-down laboratory foraging arena (<em>Test-B</em>) and monochrome single-ant imagery (<em>Test-A</em>).</p>
           <div class="chips"><span class="chip">2,999,421 real</span><span class="chip">1,629,104 synthetic</span><span class="chip">393 weighed ants</span></div>
         </div>
       </article>
@@ -267,7 +267,7 @@
     <div class="section-head reveal">
       <div class="kicker">Interactive benchmark explorer</div>
       <h2>Eight backbones under individual-disjoint evaluation</h2>
-      <p class="lede">Every model is tested strictly on unseen ants. Use the plain-language metric guide below to read the table in biological terms, then sort or filter models to compare lab rigs versus crowded wild trails.</p>
+      <p class="lede">Every model is tested strictly on unseen ants. Use the plain-language metric guide below to read the table in biological terms, then sort or filter models to compare multi-camera lab rigs versus dense top-down foraging arenas.</p>
     </div>
 
     <!-- Plain-English Metric Guide -->
@@ -283,7 +283,7 @@
         </div>
         <div class="guide-item">
           <h4>MAPE &amp; MedAPE [%] <span class="dir">lower ↓</span></h4>
-          <p><strong>Mean</strong> vs. <strong>Median Absolute Percentage Error</strong>. On wild trails, a typical worker is off by just <strong>6.7% (MedAPE)</strong>, while occasional occluded frames lift the mean (<strong>MAPE</strong>) to <strong>13.9%</strong>.</p>
+          <p><strong>Mean</strong> vs. <strong>Median Absolute Percentage Error</strong>. In the dense foraging arena, a typical worker is off by just <strong>6.7% (MedAPE)</strong>, while occasional occluded frames lift the mean (<strong>MAPE</strong>) to <strong>13.9%</strong>.</p>
         </div>
         <div class="guide-item">
           <h4><i>R</i><sup>2</sup><sub>log<sub>10</sub></sub>, ICC &amp; 5-class ACC <span class="dir">higher ↑</span></h4>
@@ -335,20 +335,20 @@
       <div class="synth-verdict-head">
         <div>
           <div class="kicker" style="color: var(--amber)">Synthetic data (replicAnt) ablation — the bottom line</div>
-          <h3>Does our best wild-trail model use synthetic data? No — here is where synthetic data actually win.</h3>
-          <p class="sv-lead">Our headline wild-trail model (<strong>ConvNeXt-D3 <span class="mono">photo_gray</span></strong>, 0.060 dex / −3.9% colony biomass) is trained on <strong>real <em>MultiCamAnts</em> footage only</strong>. When you already have full multi-substrate real footage, photometric + greyscale jitter alone is enough. However, in the exact data-scarcity scenarios that bottleneck most field labs, mixing <strong>35% <em>replicAnt</em></strong> 3D renders delivers clear, measurable gains:</p>
+          <h3>Does our best foraging-arena model use synthetic data? No — here is where synthetic data actually win.</h3>
+          <p class="sv-lead">Our headline foraging-arena model (<strong>ConvNeXt-D3 <span class="mono">photo_gray</span></strong>, 13.9% MAPE / 0.060 dex / −3.9% colony biomass) is trained on <strong>real <em>MultiCamAnts</em> footage only</strong>. When you already have full multi-substrate real footage, photometric + greyscale jitter alone is enough. However, in the exact data-scarcity scenarios that bottleneck most behavioural labs, mixing <strong>35% <em>replicAnt</em></strong> 3D renders delivers clear, measurable gains:</p>
         </div>
       </div>
       <div class="sv-grid">
         <div class="sv-card">
           <div class="sv-k">1. Missing backgrounds (LOEO → Test-B)</div>
           <div class="sv-stat">0.076 → 0.065 dex</div>
-          <p>Significantly improves zero-shot wild-trail transfer (16.5% → <strong>14.4% MAPE</strong>, biomass −11.4% → <strong>−6.9%</strong>, <i>p</i> = 0.033) — even beating LOEO <span class="mono">photo_gray</span> (0.069 dex), while pooled in-rig LOEO stays unchanged (0.090 dex).</p>
+          <p>Significantly improves zero-shot foraging-arena transfer (16.5% → <strong>14.4% MAPE</strong>, biomass −11.4% → <strong>−6.9%</strong>, <i>p</i> = 0.033) — even beating LOEO <span class="mono">photo_gray</span> (0.069 dex), while pooled in-rig LOEO stays unchanged (0.090 dex).</p>
         </div>
         <div class="sv-card">
           <div class="sv-k">2. Missing size classes (LMO → Test-B)</div>
           <div class="sv-stat">0.099 → 0.073 dex</div>
-          <p>When 4 intermediate mass bins are absent from real training video, adding <em>replicAnt</em> slashes wild-trail MAPE from 24.5% to <strong>17.6%</strong> and lifts <i>R</i><sup>2</sup> from 0.790 to <strong>0.860</strong>.</p>
+          <p>When 4 intermediate mass bins are absent from real training video, adding <em>replicAnt</em> slashes foraging-arena MAPE from 24.5% to <strong>17.6%</strong> and lifts <i>R</i><sup>2</sup> from 0.790 to <strong>0.860</strong>.</p>
         </div>
         <div class="sv-card">
           <div class="sv-k">3. Stability under std. aug (ID → Test-B)</div>
@@ -396,15 +396,15 @@
     <div class="section-head reveal">
       <div class="kicker">Practical deployment guide</div>
       <h2>Recommended setup for your foraging workflow</h2>
-      <p class="lede">You do not need to navigate all 136 benchmark runs. Start with the default wild-trail recipe below using our released Zenodo weights, and adapt only if your camera geometry or species differs.</p>
+      <p class="lede">You do not need to navigate all 136 benchmark runs. Start with the default foraging-arena recipe below using our released Zenodo weights, and adapt only if your camera geometry or species differs.</p>
     </div>
 
     <div class="wf-hero reveal">
       <div class="wf-hero-top">
         <div>
-          <span class="wf-badge">Recommended Default · Wild &amp; Uncalibrated Trails</span>
+          <span class="wf-badge">Recommended Default · Dense Foraging Arenas &amp; Uncalibrated Trails</span>
           <h3>ConvNeXt-Tiny (DINOv3) + <span class="mono">photo_gray</span></h3>
-          <p>Best out-of-the-box balance of wild-trail accuracy, lighting robustness, and speed for <em>Atta vollenweideri</em> foraging studies. Uses our released weights trained on <strong>real <em>MultiCamAnts</em> imagery only</strong> with a scale-symmetric log<sub>10</sub>-Huber objective.</p>
+          <p>Best out-of-the-box balance of dense foraging-arena accuracy, lighting robustness, and speed for <em>Atta vollenweideri</em> foraging studies. Uses our released weights trained on <strong>real <em>MultiCamAnts</em> imagery only</strong> with a scale-symmetric log<sub>10</sub>-Huber objective.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
             <a class="pill primary" href="#resources">Get pretrained weights</a>
             <a class="pill" href="#quickstart">Jump to Python quickstart</a>
@@ -517,7 +517,7 @@
           <img src="assets/figures/Fig4_Diagnostics_Ablations.png" alt="Figure 4: temporal-split and LMO diagnostics, synthetic data ablations, error versus aggregated frames and colony mass distribution recovery." loading="lazy" width="2800" height="2100">
           <span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
         </button>
-        <div class="fig-body"><span class="fig-num">FIGURE 4</span><h3>Diagnostics, synthetic data &amp; colony recovery</h3><p>The 2.25× temporal-split gap, LMO interpolation, <em>replicAnt</em> ablations, multi-frame convergence, and wild <em>Test-B</em> mass-frequency recovery (<i>W</i><sub>1</sub>&nbsp;=&nbsp;0.032&nbsp;dex).</p></div>
+        <div class="fig-body"><span class="fig-num">FIGURE 4</span><h3>Diagnostics, synthetic data &amp; colony recovery</h3><p>The 2.25× temporal-split gap, LMO interpolation, <em>replicAnt</em> ablations, multi-frame convergence, and dense foraging-arena (<em>Test-B</em>) mass-frequency recovery (<i>W</i><sub>1</sub>&nbsp;=&nbsp;0.032&nbsp;dex).</p></div>
       </article>
       <article class="fig-card reveal">
         <button class="fig-thumb" type="button" data-fig="4" aria-label="Open Figure 5 full size">

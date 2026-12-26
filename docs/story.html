@@ -179,12 +179,12 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 
 <section class="w-scene" aria-label="Backbones and loss">
 <div class="s-head"><div><div class="s-kick">03 · Backbones &amp; log₁₀-Huber</div><h2>Eight backbones, one scale-symmetric objective</h2></div>
-<p class="s-lede">Mass is regressed in log₁₀ space with a Huber loss (<b>δ = 0.08 dex ≈ ±20 %</b>; <b>0.06 dex ≈ ±15 %</b>), so a 15 % miss costs the same for a 1 mg minim as a 50 mg major. Best wild-trail weights (<b>ConvNeXt-D3 photo_gray</b>) use <b>real footage only</b>; <b>+replicAnt</b> synthetic data shine when substrates or sizes are missing.</p></div>
+<p class="s-lede">Mass is regressed in log₁₀ space with a Huber loss (<b>δ = 0.08 dex ≈ ±20 %</b>; <b>0.06 dex ≈ ±15 %</b>), so a 15 % miss costs the same for a 1 mg minim as a 50 mg major. Best foraging-arena weights (<b>ConvNeXt-D3 photo_gray</b>) use <b>real footage only</b>; <b>+replicAnt</b> synthetic data shine when substrates or sizes are missing.</p></div>
 <div class="s-body g3">
 <figure class="pn"><figcaption>Data flow <span>4 backbone families</span></figcaption><svg id="w-s3d" viewBox="0 0 224 250" role="img" aria-label="Architecture data flow"></svg></figure>
 <figure class="pn"><figcaption>Loss vs. prediction ratio</figcaption><div class="seg" id="w-s3m"><button>1 mg minim</button><button>50 mg major</button></div><svg id="w-s3l" viewBox="0 0 224 204" role="img" aria-label="Loss curves"></svg></figure>
 <figure class="pn"><figcaption>Unseen-ant log₁₀MAE <span>dex</span></figcaption><div class="seg" id="w-s3t"><button>Unseen ID</button><button>LOEO</button><button>Test-B</button></div><svg id="w-s3b" viewBox="0 0 224 204" role="img" aria-label="Backbone benchmark bars"></svg></figure>
-<div class="chips span3"><span class="chip">Best wild-trail: <b>Real-only</b> photo_gray (<b>0.060 dex ≈ ±15 %</b>)</span><span class="chip">+replicAnt (missing substrate): LOEO→Test-B <b>0.065</b> dex (p=0.033)</span><span class="chip">+replicAnt (missing sizes): LMO→Test-B <b>0.073</b> vs <b>0.099</b> dex</span><span class="chip">Linear MSE: <b>0.082</b> vs <b>0.063</b> dex ID</span></div>
+<div class="chips span3"><span class="chip">Best foraging-arena: <b>Real-only</b> photo_gray (<b>0.060 dex ≈ ±15 %</b>)</span><span class="chip">+replicAnt (missing substrate): LOEO→Test-B <b>0.065</b> dex (p=0.033)</span><span class="chip">+replicAnt (missing sizes): LMO→Test-B <b>0.073</b> vs <b>0.099</b> dex</span><span class="chip">Linear MSE: <b>0.082</b> vs <b>0.063</b> dex ID</span></div>
 </div></section>
 
 <section class="w-scene" aria-label="Zoom probe">
@@ -203,7 +203,7 @@ background-image:radial-gradient(900px 260px at 0% 0%,color-mix(in srgb,var(--sk
 
 <section class="w-scene" aria-label="Track convergence and colony biomass">
 <div class="s-head"><div><div class="s-kick">05 · Tracks &amp; colony biomass</div><h2>Under a second of video, a whole colony's biomass</h2></div>
-<p class="s-lede">Taking the median prediction along a track cancels blur and leaf occlusion: <b>20 frames (0.67 s at 30 fps)</b> capture <b>94 %</b> of full-track accuracy. On 153 wild foragers, the <b>real-only</b> 5-fold ensemble recovers colony biomass to <b>−3.9 %</b> (typical ant error <b>6.7 %</b> median).</p></div>
+<p class="s-lede">Taking the median prediction along a track cancels blur and leaf occlusion: <b>20 frames (0.67 s at 30 fps)</b> capture <b>94 %</b> of full-track accuracy. Across 153 foragers in a dense top-down lab arena, the <b>real-only</b> 5-fold ensemble recovers colony biomass to <b>−3.9 %</b> (typical ant error <b>6.7 %</b> median).</p></div>
 <div class="s-body g2">
 <figure class="pn"><figcaption>Error vs. frames per track <span>ConvNeXt-D3 photo_gray · Test-B · 5-fold mean ± SD</span></figcaption><svg id="w-s5k" viewBox="0 0 340 232" role="img" aria-label="Track convergence"></svg></figure>
 <figure class="pn"><figcaption>Colony mass–frequency <span>Test-B · n = 153 · 0.1-dex bins</span></figcaption><svg id="w-s5h" viewBox="0 0 340 232" role="img" aria-label="Colony histogram"></svg></figure>
